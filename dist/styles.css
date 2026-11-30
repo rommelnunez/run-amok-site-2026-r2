@@ -317,14 +317,14 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .cast-piece--alyssa-harp { --x: 1.56%; --y: 15.33%; --w: 14.79%; }
 .cast-piece--jim-kaplan { --x: 14.06%; --y: 27.10%; --w: 7.32%; }
 .cast-piece--kid-tan { --x: 19.85%; --y: 57.49%; --w: 17.53%; --layer: 5; }
-.cast-piece--door-left { --x: 20.60%; --y: 17.09%; --w: 7.29%; --layer: 1; }
+.cast-piece--door-left { --x: 20.60%; --y: 26.80%; --w: 7.29%; --layer: 1; }
 .cast-piece--kid-blue { --x: 31.23%; --y: 30.47%; --w: 4.61%; --layer: 2; }
 .cast-piece--kid-black { --x: 36.04%; --y: 24.42%; --w: 6.19%; --layer: 2; }
-.cast-piece--kid-striped { --x: 36.30%; --y: 67.46%; --w: 3.98%; --layer: 5; }
+.cast-piece--kid-striped { --x: 35.37%; --y: 67.38%; --w: 4.90%; --layer: 4; }
 .cast-piece--door-center { --x: 37.86%; --y: 23.74%; --w: 7.96%; --layer: 1; }
 .cast-piece--kid-red { --x: 43.16%; --y: 66.53%; --w: 4.32%; --layer: 5; }
 .cast-piece--set-flat { --x: 45.80%; --y: 58.00%; --w: 7.65%; --layer: 1; }
-.cast-piece--kid-yellow { --x: 46.63%; --y: 64.61%; --w: 15.44%; --layer: 5; }
+.cast-piece--kid-yellow { --x: 45.94%; --y: 64.61%; --w: 16.13%; --layer: 5; }
 .cast-piece--kid-red-legs { --x: 53.54%; --y: 65.50%; --w: 4.33%; }
 .cast-piece--door-right { --x: 53.54%; --y: 17.13%; --w: 6.71%; --layer: 1; }
 .cast-piece--set-flat-2 { --x: 59.53%; --y: 62.00%; --w: 8.02%; --layer: 3; }
