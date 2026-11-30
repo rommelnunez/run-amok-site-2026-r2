@@ -42,7 +42,7 @@
  --radius-pill: 999px;
  --glass-fill: linear-gradient(145deg, #f8ce70f5, #f3ba43e8 60%, #f7cc6df5);
  --glass-blur: blur(18px) saturate(125%);
- --glass-shadow: inset 0 1px 1px #fff, 0 8px 28px #00000012;
+ --glass-shadow: 0 8px 28px #00000012;
  --ease-out: cubic-bezier(.22,1,.36,1);
  --motion-fast: 180ms;
  --motion-ui: 320ms;
@@ -137,7 +137,7 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Navigation is a set of native links; the current section follows the reader. */
-.bottom-nav { position: fixed; z-index: 8; bottom: var(--nav-bottom); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-pill); background: var(--glass-fill); border: 1px solid #ffffff80; backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+.bottom-nav { position: fixed; z-index: 8; bottom: var(--nav-bottom); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-pill); background: var(--glass-fill); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
 .bottom-nav a { text-decoration: none; }
 .home-link { display: grid; place-items: center; min-height: 44px; min-width: 48px; padding: 8px 14px; border-right: 1px solid #20201926; }
 .home-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -154,7 +154,6 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 /* Instagram tab hangs from the bar's bottom edge; its curved ears blend into the pill. */
 .nav-instagram {
   --tab-fill: #f4c661f2;
-  --tab-edge: #ffffff80;
   --tab-ear: 12px;
   position: absolute;
   top: calc(100% - 1px);
@@ -168,8 +167,6 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
   font-size: 16.25px;
   font-weight: 500;
   background: var(--tab-fill);
-  border: 1px solid var(--tab-edge);
-  border-top: 0;
   border-radius: 0 0 18px 18px;
   box-shadow: 0 10px 18px -10px #0000002e;
 }
@@ -180,8 +177,8 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
   height: var(--tab-ear);
   content: "";
 }
-.nav-instagram::before { right: 100%; background: radial-gradient(circle at 0 100%, #0000 calc(var(--tab-ear) - 1px), var(--tab-edge) calc(var(--tab-ear) - .5px) var(--tab-ear), var(--tab-fill) calc(var(--tab-ear) + .5px)); }
-.nav-instagram::after { left: 100%; background: radial-gradient(circle at 100% 100%, #0000 calc(var(--tab-ear) - 1px), var(--tab-edge) calc(var(--tab-ear) - .5px) var(--tab-ear), var(--tab-fill) calc(var(--tab-ear) + .5px)); }
+.nav-instagram::before { right: 100%; background: radial-gradient(circle at 0 100%, #0000 calc(var(--tab-ear) - .5px), var(--tab-fill) calc(var(--tab-ear) + .5px)); }
+.nav-instagram::after { left: 100%; background: radial-gradient(circle at 100% 100%, #0000 calc(var(--tab-ear) - .5px), var(--tab-fill) calc(var(--tab-ear) + .5px)); }
 .nav-instagram:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .nav-instagram:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .nav-instagram svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
@@ -357,7 +354,10 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 @media (prefers-reduced-motion: reduce) {
   .cast-person img, .cast-person-name { transition: none; }
 }
-#film { padding-top: clamp(22px, 4vw, 56px); }
+/* Press and Film reverse the palette: yellow type on black. Redefining --ink carries
+   the color to text, controls, and focus outlines inside each section. */
+#press, #film { --ink: var(--color-yellow); color: var(--ink); background: #000; }
+#film { padding-block: clamp(48px, 6vw, 96px); }
 .film-sheet { display: grid; grid-template-columns: minmax(0, 1fr) clamp(265px, 34vw, 540px); gap: clamp(28px, 6vw, 110px); align-items: start; }
 .film-logline p { margin: 0; max-width: 28ch; font-family: var(--font-display); font-size: clamp(27.5px, 3.31vw, 45px); line-height: 1.25; text-wrap: balance; }
 .credit-group { margin-top: clamp(36px, 4vw, 52px); }
@@ -369,7 +369,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .film-poster img { display: block; width: 100%; height: auto; }
 
 /* Press */
-#press { min-height: 0; padding-inline: var(--content-gutter); padding-block: clamp(28px, 4vw, 56px) clamp(12px, 1.4vw, 20px); }
+#press { min-height: 0; padding-inline: var(--content-gutter); padding-block: clamp(48px, 6vw, 96px); }
 .press-section { width: min(100%, var(--content-max)); }
 .press-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(40px, 4.5vw, 64px) 0; }
 /* Each quote and its logo travel as one unit, centered in the row, so every logo sits the same distance below its own quote. */
@@ -379,7 +379,8 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .press-quote figcaption a { display: inline-flex; align-items: center; opacity: .8; transition: opacity var(--motion-fast) ease; }
 .press-quote figcaption a:hover { opacity: 1; }
 .press-quote figcaption a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
-.press-quote figcaption img { display: block; max-width: 100px; width: auto; height: 18px; object-fit: contain; filter: brightness(0); }
+/* Wordmarks are flattened to one color, then tinted to match the yellow type. */
+.press-quote figcaption img { display: block; max-width: 100px; width: auto; height: 18px; object-fit: contain; filter: brightness(0) invert(73%) sepia(62%) saturate(780%) hue-rotate(354deg) brightness(101%); }
 .press-quote figcaption img.press-logo--square { height: 28px; }
 /* Badge logos carry their own colors and turn into solid shapes when flattened to black. */
 .press-quote figcaption img.press-logo--badge { height: 36px; filter: none; }
