@@ -254,7 +254,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
    share of the 1920 x 535 stage. Pieces from the kids' still keep the frame's own
    spacing, so the doors, set flat, and students overlap exactly as filmed. --layer
    stacks back to front: doors and flats, standing students, Molly's flat, cast, then
-   the students lying on the floor. Markup runs left to right for keyboard order. */
+   the students lying on the floor. A hovered or selected person rises above the rest. Markup runs left to right for keyboard order. */
 .cast-person, .cast-prop {
   position: absolute;
   z-index: var(--layer, 4);
@@ -354,10 +354,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 @media (prefers-reduced-motion: reduce) {
   .cast-person img, .cast-person-name { transition: none; }
 }
-/* Press and Film reverse the palette: yellow type on black. Redefining --ink carries
-   the color to text, controls, and focus outlines inside each section. */
-#press, #film { --ink: var(--color-yellow); color: var(--ink); background: #000; }
-#film { padding-block: clamp(48px, 6vw, 96px); }
+#film { padding-top: clamp(22px, 4vw, 56px); }
 .film-sheet { display: grid; grid-template-columns: minmax(0, 1fr) clamp(265px, 34vw, 540px); gap: clamp(28px, 6vw, 110px); align-items: start; }
 .film-logline p { margin: 0; max-width: 28ch; font-family: var(--font-display); font-size: clamp(27.5px, 3.31vw, 45px); line-height: 1.25; text-wrap: balance; }
 .credit-group { margin-top: clamp(36px, 4vw, 52px); }
@@ -369,7 +366,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .film-poster img { display: block; width: 100%; height: auto; }
 
 /* Press */
-#press { min-height: 0; padding-inline: var(--content-gutter); padding-block: clamp(48px, 6vw, 96px); }
+#press { min-height: 0; padding-inline: var(--content-gutter); padding-block: clamp(28px, 4vw, 56px) clamp(12px, 1.4vw, 20px); }
 .press-section { width: min(100%, var(--content-max)); }
 .press-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(40px, 4.5vw, 64px) 0; }
 /* Each quote and its logo travel as one unit, centered in the row, so every logo sits the same distance below its own quote. */
@@ -379,8 +376,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .press-quote figcaption a { display: inline-flex; align-items: center; opacity: .8; transition: opacity var(--motion-fast) ease; }
 .press-quote figcaption a:hover { opacity: 1; }
 .press-quote figcaption a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
-/* Wordmarks are flattened to one color, then tinted to match the yellow type. */
-.press-quote figcaption img { display: block; max-width: 100px; width: auto; height: 18px; object-fit: contain; filter: brightness(0) invert(73%) sepia(62%) saturate(780%) hue-rotate(354deg) brightness(101%); }
+.press-quote figcaption img { display: block; max-width: 100px; width: auto; height: 18px; object-fit: contain; filter: brightness(0); }
 .press-quote figcaption img.press-logo--square { height: 28px; }
 /* Badge logos carry their own colors and turn into solid shapes when flattened to black. */
 .press-quote figcaption img.press-logo--badge { height: 36px; filter: none; }
