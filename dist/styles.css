@@ -253,35 +253,43 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   list-style: none;
   scroll-snap-align: start;
 }
-.cast-stage::before {
+/* Lineup from the preferred mock-up. Each piece sets its position (--x, --y, --w) as a
+   share of the 1920 x 535 stage. Pieces from the kids' still keep the frame's own
+   spacing, so the doors, set flat, and students overlap exactly as filmed. --layer
+   stacks back to front: doors and flats, standing students, Molly's flat, cast, then
+   the students lying on the floor. Markup runs left to right for keyboard order. */
+.cast-person, .cast-prop {
   position: absolute;
-  inset: 0;
-  background: url("assets/cast/stage.png") center / 100% 100% no-repeat;
-  content: "";
-  pointer-events: none;
+  z-index: var(--layer, 4);
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  margin: 0;
 }
-.cast-person { position: absolute; margin: 0; scroll-snap-align: center; }
+.cast-person { scroll-snap-align: center; }
+.cast-prop { pointer-events: none; }
 .cast-person button {
   position: relative;
   display: block;
   width: 100%;
-  height: 100%;
   padding: 0;
   color: var(--ink);
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.cast-person img {
+.cast-person img, .cast-prop img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: fill;
+  height: auto;
   pointer-events: none;
-  transition: transform 220ms cubic-bezier(.2,.75,.25,1), filter 220ms ease;
-  transform-origin: 50% 100%;
   -webkit-user-drag: none;
 }
+.cast-person img {
+  transition: transform 220ms cubic-bezier(.2,.75,.25,1), filter 220ms ease;
+  transform-origin: 50% 100%;
+}
+.cast-piece--jim-kaplan img, .cast-piece--bill-camp img { scale: -1 1; }
 .cast-person-name {
   position: absolute;
   z-index: 2;
@@ -298,6 +306,8 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   transform: translate(-50%, 20%);
   transition: opacity 150ms ease, transform 150ms ease;
 }
+.cast-person-role { display: block; font-weight: 400; }
+.cast-person:has(button:is(:hover, :focus-visible, [aria-pressed="true"])) { z-index: 6; }
 .cast-person button:hover img,
 .cast-person button:focus-visible img,
 .cast-person button[aria-pressed="true"] img { transform: scale(1.07); }
@@ -305,12 +315,24 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .cast-person button:focus-visible .cast-person-name,
 .cast-person button[aria-pressed="true"] .cast-person-name { opacity: 1; transform: translate(-50%, 0); }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.cast-person--actor-1 { left: 30.73%; top: 28.04%; width: 6.25%; height: 48.60%; }
-.cast-person--actor-2 { left: 59.64%; top: 26.17%; width: 7.30%; height: 40.19%; }
-.cast-person--actor-3 { left: 35.94%; top: 22.43%; width: 6.77%; height: 56.07%; }
-.cast-person--actor-4 { left: 65.63%; top: 16.82%; width: 7.55%; height: 74.77%; }
-.cast-person--actor-5 { left: 75.26%; top: 13.08%; width: 6.77%; height: 35.51%; }
-.cast-person--actor-6 { left: 81.77%; top: 15.89%; width: 8.07%; height: 72.90%; }
+.cast-piece--alyssa-harp { --x: 1.56%; --y: 15.33%; --w: 14.79%; }
+.cast-piece--jim-kaplan { --x: 14.06%; --y: 27.10%; --w: 7.32%; }
+.cast-piece--kid-tan { --x: 19.85%; --y: 57.49%; --w: 17.53%; --layer: 5; }
+.cast-piece--door-left { --x: 20.60%; --y: 17.09%; --w: 7.94%; --layer: 1; }
+.cast-piece--kid-blue { --x: 31.23%; --y: 30.47%; --w: 4.61%; --layer: 2; }
+.cast-piece--kid-black { --x: 36.06%; --y: 24.38%; --w: 6.15%; --layer: 2; }
+.cast-piece--kid-striped { --x: 36.30%; --y: 67.46%; --w: 3.98%; --layer: 5; }
+.cast-piece--door-center { --x: 37.86%; --y: 23.74%; --w: 7.96%; --layer: 1; }
+.cast-piece--kid-red { --x: 43.17%; --y: 66.57%; --w: 3.84%; --layer: 5; }
+.cast-piece--set-flat { --x: 45.80%; --y: 49.69%; --w: 7.65%; --layer: 1; }
+.cast-piece--kid-yellow { --x: 46.63%; --y: 64.61%; --w: 15.44%; --layer: 5; }
+.cast-piece--door-right { --x: 53.54%; --y: 17.13%; --w: 6.71%; --layer: 1; }
+.cast-piece--set-flat-2 { --x: 59.53%; --y: 52.34%; --w: 8.02%; --layer: 3; }
+.cast-piece--molly-ringwald { --x: 59.90%; --y: 27.10%; --w: 4.58%; --layer: 2; }
+.cast-piece--patrick-wilson { --x: 65.62%; --y: 18.13%; --w: 7.29%; }
+.cast-piece--margaret-cho { --x: 73.07%; --y: 14.02%; --w: 9.58%; }
+.cast-piece--elizabeth-marvel { --x: 82.29%; --y: 16.45%; --w: 7.34%; }
+.cast-piece--bill-camp { --x: 90.00%; --y: 4.30%; --w: 7.55%; }
 @media (max-width: 700px) { .cast-stage { width: 1400px; } }
 /* Phones: the section pins while vertical scrolling pans the stage. app.js sets the
    attribute (not under reduced motion) and maps scroll progress to the row's scrollLeft. */
@@ -350,11 +372,11 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 #press { min-height: 0; padding-inline: var(--content-gutter); padding-block: clamp(28px, 4vw, 56px) clamp(12px, 1.4vw, 20px); }
 .press-section { width: min(100%, var(--content-max)); }
 .press-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(40px, 4.5vw, 64px) 0; }
-/* Each quote spans two shared rows: quotes center in the first, logos share a line in the second. */
-.press-quote { min-width: 0; margin: 0; padding-inline: clamp(16px, 2.4vw, 34px); display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: clamp(12px, 1.2vw, 18px); }
-.press-quote blockquote { align-self: center; margin: 0; font-family: var(--font-display); font-size: clamp(22px, 2.1vw, 30px); line-height: 1.2; text-wrap: balance; }
-.press-quote figcaption { display: grid; justify-items: center; align-items: center; height: 36px; }
-.press-quote figcaption a { display: inline-flex; align-items: center; min-height: 32px; opacity: .8; transition: opacity var(--motion-fast) ease; }
+/* Each quote and its logo travel as one unit, centered in the row, so every logo sits the same distance below its own quote. */
+.press-quote { min-width: 0; margin: 0; padding-inline: clamp(16px, 2.4vw, 34px); display: flex; flex-direction: column; align-items: center; align-self: center; gap: clamp(12px, 1.2vw, 18px); }
+.press-quote blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(22px, 2.1vw, 30px); line-height: 1.2; text-wrap: balance; }
+.press-quote figcaption { display: flex; justify-content: center; }
+.press-quote figcaption a { display: inline-flex; align-items: center; opacity: .8; transition: opacity var(--motion-fast) ease; }
 .press-quote figcaption a:hover { opacity: 1; }
 .press-quote figcaption a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
 .press-quote figcaption img { display: block; max-width: 100px; width: auto; height: 18px; object-fit: contain; filter: brightness(0); }
@@ -407,7 +429,8 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .photo-print[data-lifted="true"]::after { background: linear-gradient(115deg, #fffbf322, #fff0 47%, #fff5d62f 88%); }
 .photo-fallback { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(-7deg); }
 
-#notify { --paper-grain: url("assets/envelope-paper.jpg"); min-height: 68svh; padding-inline: 6%; padding-block: clamp(24px, 4vw, 64px) calc(130px + env(safe-area-inset-bottom)); }
+/* Bottom padding clears the fixed nav (and its Instagram tab) plus the tilted envelope corner, leaving open paper between them. */
+#notify { --paper-grain: url("assets/envelope-paper.jpg"); min-height: 68svh; padding-inline: 6%; padding-block: clamp(24px, 4vw, 64px) calc(var(--nav-bottom) + 144px); }
 .envelope {
   position: relative;
   width: clamp(372px, 56vw, 780px);
