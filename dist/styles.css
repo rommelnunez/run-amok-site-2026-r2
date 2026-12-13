@@ -395,7 +395,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 #bts-title { margin-block: 0 clamp(16px, 2.8vw, 40px); }
 .bts-stage {
   --stage-motion: var(--motion-portal) var(--ease-out);
-  --paper-grain: url("assets/envelope-paper.jpg");
+  --paper-grain: url("assets/envelope-paper.avif");
   position: relative;
   /* Fits the fanned stack: about 1.27x the print width (62vw, max 663px), plus the 16px bottom inset. */
   min-height: clamp(463px, calc(78.7vw + 16px), 858px);
@@ -428,9 +428,30 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .photo-print[data-lifted="true"] { cursor: grabbing; box-shadow: 0 1px 1px #51413370, 9px 16px 17px #3d281939, 25px 30px 35px #53351443; }
 .photo-print[data-lifted="true"]::after { background: linear-gradient(115deg, #fffbf322, #fff0 47%, #fff5d62f 88%); }
 .photo-fallback { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(-7deg); }
+.viewer-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Magnifier on the photo stack and the full-screen viewer it opens */
+.photo-zoom { position: absolute; z-index: 2; top: 0; right: clamp(14px, 3vw, 32px); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--glass-fill); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow), 0 1px 2px #0000001f; transition: transform var(--motion-fast) var(--ease-out); }
+.photo-zoom:hover { transform: scale(1.06); }
+.photo-zoom[hidden] { display: none; }
+:root:has(.photo-viewer[open]) { overflow: hidden; }
+.photo-viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0f0c09; color: #fff; overscroll-behavior: contain; }
+.photo-viewer[open] { display: grid; grid-template: 1fr / 1fr; animation: viewer-in var(--motion-ui) var(--ease-out); }
+.photo-viewer::backdrop { background: transparent; }
+@keyframes viewer-in { from { opacity: 0; } }
+.viewer-frame { grid-area: 1 / 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 14px; min-height: 0; margin: 0; padding: 72px clamp(16px, 8vw, 104px) max(22px, env(safe-area-inset-bottom)); touch-action: pan-y pinch-zoom; }
+.viewer-image { width: 100%; height: 100%; min-height: 0; object-fit: contain; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.viewer-caption { max-width: 60ch; font-size: 14px; line-height: 1.4; text-align: center; color: #fffc; }
+.viewer-close, .viewer-step { grid-area: 1 / 1; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff1a; transition: background var(--motion-fast); }
+.viewer-close:hover, .viewer-step:hover { background: #ffffff33; }
+.viewer-close:focus-visible, .viewer-step:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.viewer-close { place-self: start end; margin: 14px; }
+.viewer-step { align-self: center; margin-inline: clamp(8px, 2vw, 28px); }
+.viewer-step[data-step="-1"] { justify-self: start; }
+.viewer-step[data-step="1"] { justify-self: end; }
 
 /* Bottom padding clears the fixed nav (and its Instagram tab) plus the tilted envelope corner, leaving open paper between them. */
-#notify { --paper-grain: url("assets/envelope-paper.jpg"); min-height: 68svh; padding-inline: 6%; padding-block: clamp(24px, 4vw, 64px) calc(var(--nav-bottom) + 144px); }
+#notify { --paper-grain: url("assets/envelope-paper.avif"); min-height: 68svh; padding-inline: 6%; padding-block: clamp(24px, 4vw, 64px) calc(var(--nav-bottom) + 144px); }
 .envelope {
   position: relative;
   width: clamp(372px, 56vw, 780px);
@@ -509,8 +530,10 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   mix-blend-mode: multiply;
 }
 .envelope-open { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; font: 600 clamp(50px, 6.2vw, 92px)/.85 var(--font-hand); text-align: left; }
-.envelope-open span { position: absolute; bottom: 15%; left: 10%; transform: rotate(-5deg); text-shadow: .22px .3px .4px #2920179c; }
-.envelope-open:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.envelope-open-copy { position: absolute; bottom: 13%; left: 10%; display: grid; gap: .3em; transform: rotate(-5deg); text-shadow: .22px .3px .4px #2920179c; }
+.envelope-title { text-transform: uppercase; }
+.envelope-tagline { font-size: clamp(22px, 2.4vw, 36px); line-height: 1; }
+.envelope-open:hover .envelope-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .envelope-open:focus-visible { outline-offset: -5px; }
 #envelope-close { position: absolute; top: 4%; right: 5%; z-index: 2; padding-inline: 2px; }
 .envelope-form, .envelope-confirmation:not(:empty) { width: 74%; margin: 17% 0 0 7%; }
@@ -520,6 +543,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   to { opacity: 1; transform: translateY(0); }
 }
 .envelope-form label, .envelope-confirmation strong { display: block; font: 600 clamp(64px, 13.2vw, 122px)/.95 var(--font-hand); transform: rotate(-2deg); }
+.envelope-form label { font-size: clamp(40px, 6.4vw, 96px); text-transform: uppercase; white-space: nowrap; }
 .envelope-address { display: flex; margin-top: 10px; align-items: center; gap: 9px; }
 .envelope-address input { width: 100%; min-width: 0; min-height: 44px; padding: 4px; border: 0; border-bottom: 1px solid #735c43; border-radius: 0; background: transparent; color: inherit; font: 600 clamp(21px, 3vw, 34px)/1 var(--font-hand); }
 .envelope-address input:focus-visible { outline: 0; border-bottom: 2px solid var(--ink); }
@@ -544,9 +568,18 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   .envelope-postage { top: 7%; width: 28%; }
   #notify:not([data-mode="closed"]) .envelope { aspect-ratio: 1.3; }
   .envelope-form, .envelope-confirmation:not(:empty) { position: absolute; inset: auto 7% 9%; width: auto; margin: 0; }
-  .envelope-form label { font-size: 11vw; white-space: nowrap; }
+  .envelope-form label { font-size: 9vw; }
+  .envelope-open { font-size: 9.4vw; }
+  .envelope-open-copy { bottom: 7%; left: 8%; }
+  .envelope-tagline { font-size: 5.4vw; }
   .envelope-confirmation strong { font-size: 9vw; }
-  #envelope-close { font-size: 12px; }
+  #envelope-close { font-size: 12px;   /* Phones: step buttons sit beside the caption so the photo keeps the full width. */
+  .viewer-frame { padding: 68px 10px calc(84px + env(safe-area-inset-bottom)); }
+  .viewer-step { align-self: end; margin-bottom: max(18px, env(safe-area-inset-bottom)); }
+}
+  /* Phones: step buttons sit beside the caption so the photo keeps the full width. */
+  .viewer-frame { padding: 68px 10px calc(84px + env(safe-area-inset-bottom)); }
+  .viewer-step { align-self: end; margin-bottom: max(18px, env(safe-area-inset-bottom)); }
 }
 @media (max-width: 700px) {
  .hero { min-height: 560px; }

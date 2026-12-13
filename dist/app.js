@@ -395,11 +395,67 @@ if (location.hash === '#notify') requestAnimationFrame(restoreEnvelopeFromHash);
 const photoObserver = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
   photoObserver.disconnect();
-  import('./photo-stack.js?v=r2-press-layout-2')
-    .then(({mountPhotoStack}) => mountPhotoStack(photoStack, reducedMotion))
+  import('./photo-stack.js?v=r3-avif-2')
+    .then(({mountPhotoStack, photos}) => mountPhotoViewer(mountPhotoStack(photoStack, reducedMotion), photos))
     .catch(error => console.error('Photo stack could not load.', error));
 }, {rootMargin:'700px'});
 photoObserver.observe(photoStack);
+
+// Full-screen viewer: shows the cached print at once, then swaps in the full-resolution copy.
+const photoZoom = document.querySelector('#photo-zoom');
+const photoViewer = document.querySelector('#photo-viewer');
+const viewerImage = photoViewer.querySelector('.viewer-image');
+const viewerCaption = photoViewer.querySelector('.viewer-caption');
+function mountPhotoViewer(stack, photos) {
+  let index = 0;
+  let swipe;
+  const wrap = value => (value + photos.length) % photos.length;
+  function show(next) {
+    index = wrap(next);
+    const photo = photos[index];
+    viewerImage.src = photo.src;
+    viewerImage.alt = photo.description;
+    viewerCaption.textContent = `${photo.description}. Photo ${index + 1} of ${photos.length}.`;
+    const full = new Image();
+    full.src = photo.full;
+    full.decode().then(() => {
+      if (photos[index] === photo) viewerImage.src = photo.full;
+    }, () => {});
+    // Warm the neighbouring photos so stepping through stays sharp.
+    [1, -1].forEach(offset => { new Image().src = photos[wrap(index + offset)].full; });
+  }
+  photoZoom.addEventListener('click', () => {
+    show(stack.index);
+    photoViewer.showModal();
+  });
+  photoViewer.addEventListener('close', () => {
+    stack.show(index);
+    photoZoom.focus({preventScroll:true});
+  });
+  photoViewer.querySelector('.viewer-close').addEventListener('click', () => photoViewer.close());
+  photoViewer.querySelectorAll('.viewer-step').forEach(button => {
+    button.addEventListener('click', () => show(index + Number(button.dataset.step)));
+  });
+  photoViewer.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+  photoViewer.addEventListener('pointerdown', event => {
+    if (event.isPrimary) swipe = {x:event.clientX, y:event.clientY};
+  });
+  photoViewer.addEventListener('pointerup', event => {
+    if (!swipe || !event.isPrimary) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = undefined;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+    // A tap on the dark surround closes the viewer.
+    else if (Math.hypot(dx, dy) < 8 && (event.target === photoViewer || event.target.classList.contains('viewer-frame'))) photoViewer.close();
+  });
+  photoViewer.addEventListener('pointercancel', () => { swipe = undefined; });
+  photoZoom.hidden = false;
+}
 
 let scrollFrame = 0;
 function scheduleScrollUpdate() {

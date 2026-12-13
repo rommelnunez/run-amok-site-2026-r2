@@ -9,16 +9,18 @@ const portraits = [
   ['molly-ringwald', 'Molly Ringwald'],
   ['julie-christeas', 'Julie Christeas'],
 ];
-const photos = [
-  {src:'assets/bts/on-set-7758.jpg', description:'On the set of Run Amok'},
-  {src:'assets/bts/on-set-7817.jpg', description:'Another moment on set'},
-  {src:'assets/bts/BTS_IMG_0311.jpg', description:'Cast and crew together at Sundance 2026'},
-  ...portraits.map(([slug, name]) => ({
-    src: `assets/bts/${slug}.jpg`,
-    portrait: true,
-    description: `${name} at Sundance 2026`,
-  })),
-];
+// Each print has a light display image and a full-resolution copy for the full-screen viewer.
+export const photos = [
+  ['on-set-7758', 'On the set of Run Amok'],
+  ['on-set-7817', 'Another moment on set'],
+  ['bts-img-0311', 'Cast and crew together at Sundance 2026'],
+  ...portraits.map(([slug, name]) => [slug, `${name} at Sundance 2026`, true]),
+].map(([slug, description, portrait = false]) => ({
+  src: `assets/bts/${slug}.avif`,
+  full: `assets/bts/full/${slug}.avif`,
+  description,
+  portrait,
+}));
 const spread = [
   [0, 0, .085], [-.13, .06, -.23], [.18, .105, .21],
   [.16, -.035, -.19], [-.20, -.1, .29], [-.04, .10, -.28],
@@ -200,4 +202,14 @@ export function mountPhotoStack(figure, reducedMotion) {
   new ResizeObserver(resize).observe(table);
   updateCaption();
   resize();
+  return {
+    get index() { return index; },
+    show(next) {
+      if (next === index) return;
+      index = next;
+      arrange();
+      updateCaption();
+      schedulePaint();
+    },
+  };
 }
