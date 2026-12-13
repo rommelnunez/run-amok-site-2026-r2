@@ -6,4 +6,6 @@ Run `python3 preview.py` and open http://localhost:8768. Automatic reload is ena
 
 R2 uses Design 2, the portal trailer interaction, continuous page scrolling, section navigation with browser history, and the client-supplied review pulls. The font remains Belanosima pending confirmation. The local Git baseline preserves all four original variants. The site is published at https://rommelnunez.github.io/run-amok-site-2026-r2/. The Pages workflow deploys the dist directory when the r3 branch is pushed; R2 stays on the r2 branch.
 
-Trailer/teaser files, newsletter integration, confirmed screenings, BTS photographs, and partner details still need production content. Existing fictional screening data and requested organization blocks are retained from R1. Do not claim functional ticketing, subscription, or video playback until connected.
+The client edits section switches, screenings, press quotes, and behind-the-scenes photos in Pages CMS (https://app.pagescms.org), configured by `.pages.yml` on the r3 branch. Content lives in `dist/content/*.json`; uploads are converted to AVIF by the Pages workflow before publishing.
+
+Trailer/teaser files, newsletter integration, confirmed screenings, and partner details still need production content. Requested organization blocks are retained from R1. Do not claim functional ticketing, subscription, or video playback until connected.

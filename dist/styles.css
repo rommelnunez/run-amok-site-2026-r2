@@ -89,6 +89,7 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .date-strip button strong { font-size: 28px; font-weight: 400; }
 .date-strip button span { font-size: 13px; }
 .date-strip button[aria-pressed="true"] { background: #ffe5a6; color: var(--ink); border-color: var(--ink); }
+.date-strip button[data-has-shows="false"]:not([aria-pressed="true"]) { opacity: .55; }
 .screening-filters { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; padding: 20px 0; font-size: 14px; }
 .screening-filters label { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 .screening-filters select {
@@ -120,8 +121,13 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .showtime-list { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0; }
 .showtime-chip { display: inline-flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 14px; background: #2020190e; border: 1px solid #20201920; }
 .showtime-chip time { font-size: 23px; }
+a.showtime-chip { color: inherit; text-decoration: none; transition: background-color var(--motion-fast), border-color var(--motion-fast); }
+a.showtime-chip:hover { background: #ffe5a6; border-color: var(--ink); }
+a.showtime-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.showtime-chip .screening-note { font-size: 13px; line-height: 1.2; }
 .showtime-chip .screening-tag { font-size: 13px; letter-spacing: .04em; line-height: 1; color: var(--ink); background: #ffe3a4; border-radius: 5px; padding: 4px 6px; transform: translateY(1px); }
 .screenings .screening-empty { font-size: 15px; margin: 0; line-height: 1.5; padding: 32px 0; text-align: center; }
+.screenings .screenings-soon { margin: 0; padding: 8px 0 32px; text-align: center; }
 .screening-row .screening-tag { display: inline-block; font-size: 12px; border: 1px solid #20201940; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
 .screening-time { text-align: right; }
 .screening-time time { font-size: 20px; display: block; }
@@ -433,7 +439,6 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 /* Magnifier on the photo stack and the full-screen viewer it opens */
 .photo-zoom { position: absolute; z-index: 2; top: 0; right: clamp(14px, 3vw, 32px); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--glass-fill); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow), 0 1px 2px #0000001f; transition: transform var(--motion-fast) var(--ease-out); }
 .photo-zoom:hover { transform: scale(1.06); }
-.photo-zoom[hidden] { display: none; }
 :root:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0f0c09; color: #fff; overscroll-behavior: contain; }
 .photo-viewer[open] { display: grid; grid-template: 1fr / 1fr; animation: viewer-in var(--motion-ui) var(--ease-out); }

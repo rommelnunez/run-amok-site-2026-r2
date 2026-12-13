@@ -1,0 +1,169 @@
+# Pages CMS (https://pagescms.org) editing setup for the Run Amok site.
+# Saves commit to this branch; the Pages workflow then optimizes new uploads and publishes.
+media:
+  - name: photos
+    label: Behind-the-scenes photos
+    input: dist/assets/bts
+    output: /assets/bts
+    extensions: [jpg, jpeg, png, webp, avif]
+    maxsize: 25MB
+    rename: safe
+  - name: press-logos
+    label: Press logos
+    input: dist/assets/press
+    output: /assets/press
+    extensions: [svg, png, jpg, jpeg, webp, avif]
+    maxsize: 10MB
+    rename: safe
+
+content:
+  - name: sections
+    label: Site sections
+    type: file
+    path: dist/content/sections.json
+    fields:
+      - name: screenings
+        label: Screenings
+        description: Shows the Screenings section and its menu link. With no upcoming dates it reads "New dates are coming soon."
+        type: boolean
+        default: false
+      - name: press
+        label: Press
+        type: boolean
+        default: true
+      - name: cast
+        label: Cast & Filmmakers
+        description: The cast stage plus the logline, crew and poster.
+        type: boolean
+        default: true
+      - name: behindTheScenes
+        label: Behind the scenes
+        type: boolean
+        default: true
+      - name: stayInTheLoop
+        label: Stay in the Loop (newsletter envelope)
+        type: boolean
+        default: true
+
+  - name: screenings
+    label: Screenings
+    type: file
+    path: dist/content/screenings.json
+    fields:
+      - name: screenings
+        label: Screenings
+        description: Past dates drop off the site automatically. Dates and times are the venue's local time.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{starts} · {venue}, {city}'
+        fields:
+          - name: starts
+            label: Date and time
+            type: date
+            required: true
+            options:
+              time: true
+              format: "yyyy-MM-dd'T'HH:mm"
+          - name: venue
+            label: Venue
+            type: string
+            required: true
+          - name: city
+            label: City
+            description: Used for the location filter, so spell each city the same way every time.
+            type: string
+            required: true
+          - name: tickets
+            label: Ticket link
+            description: Full address starting with https://. Leave empty to show the time without a link; links without https:// are ignored.
+            type: string
+          - name: qa
+            label: Q&A after the screening
+            type: boolean
+            default: false
+          - name: note
+            label: Short note
+            description: Optional, e.g. "With director NB Mager".
+            type: string
+            options:
+              maxlength: 60
+
+  - name: press
+    label: Press
+    type: file
+    path: dist/content/press.json
+    fields:
+      - name: reviews
+        label: Reviews and features
+        description: Featured quotes show first; the rest sit under "More". Drag to reorder.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{outlet}: {quote}'
+        fields:
+          - name: quote
+            label: Quote
+            description: Exact wording from the piece, without outer quotation marks. Wrap a title in *asterisks* for italics.
+            type: text
+            required: true
+          - name: outlet
+            label: Outlet
+            type: string
+            required: true
+          - name: author
+            label: Writer
+            description: For your records; not shown on the site.
+            type: string
+          - name: link
+            label: Link to the piece
+            type: string
+          - name: logo
+            label: Logo
+            description: SVG or PNG with a transparent background works best. Without a logo, the outlet name is shown.
+            type: image
+            options:
+              media: press-logos
+          - name: logoStyle
+            label: Logo style
+            type: select
+            default: wordmark
+            options:
+              values:
+                - { value: wordmark, label: Wide wordmark (shown in black) }
+                - { value: square, label: Square mark (shown in black) }
+                - { value: badge, label: Badge (original colours) }
+          - name: featured
+            label: Featured
+            type: boolean
+            default: false
+
+  - name: behind-the-scenes
+    label: Behind the scenes
+    type: file
+    path: dist/content/behind-the-scenes.json
+    fields:
+      - name: photos
+        label: Photos
+        description: The first photo sits on top of the stack. Tall photos get a portrait print automatically. New uploads are resized and converted when the site publishes.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{caption}'
+        fields:
+          - name: photo
+            label: Photo
+            type: image
+            required: true
+            options:
+              media: photos
+          - name: caption
+            label: Caption
+            description: Read aloud to screen-reader users and shown in the full-screen viewer.
+            type: string
+            required: true
+            options:
+              maxlength: 120

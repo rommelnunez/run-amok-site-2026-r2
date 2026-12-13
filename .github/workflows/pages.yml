@@ -4,7 +4,7 @@ on:
     branches: [r3]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -18,6 +18,24 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Photos and logos uploaded through Pages CMS become AVIFs before publishing.
+      - name: Optimize uploaded images
+        run: |
+          npm install --no-save --no-package-lock --prefix .github/scripts sharp@0.34
+          node .github/scripts/optimize-images.mjs
+      - name: Commit optimized images
+        run: |
+          if [ -n "$(git status --porcelain dist)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A dist
+            git commit -m "Optimize uploaded images"
+            git pull --rebase origin r3
+            git push origin HEAD:r3
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

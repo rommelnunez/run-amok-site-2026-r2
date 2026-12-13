@@ -14,5 +14,7 @@
 - R2 follows the October 29 client feedback: Design 2 only, portal trailer interaction, and native document scrolling. Do not restore the bullet/paper effect or design switcher.
 - Navigation must use section anchors, support browser history, and reflect the visible section. Never intercept wheel/touch scrolling or hide entire content sections for navigation.
 - R3 continues R2 on branch `r3` in this folder. R2 stays preserved at ../run-amok-site-2026-R2 and the original four-design project at ../run-amok-site-2026. Never edit either as part of R3 work.
-- Keep the approved press wording in assets/press/quotes.json aligned with the rendered HTML. Do not invent or paraphrase quoted reviews.
+- Editable content lives in `dist/content/*.json` (sections, screenings, press, behind-the-scenes) and is edited by the client in Pages CMS, configured by `.pages.yml`. The page renders these files at runtime; do not hard-code that content back into `index.html`.
+- Press wording in `dist/content/press.json` is the approved source. Do not invent or paraphrase quoted reviews.
+- The Pages workflow converts CMS uploads to AVIF (`.github/scripts/optimize-images.mjs`): BTS photos get a display copy in `assets/bts/` and a full-screen copy in `assets/bts-full/`. Encode AVIFs as single images in sRGB; tiled (grid) AVIFs from macOS `sips` do not paint in Chromium.
 - Belanosima remains in place pending the client's answer about production typography.

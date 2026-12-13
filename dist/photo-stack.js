@@ -1,33 +1,14 @@
 import {OrthographicCamera, Scene, Vector3} from './vendor/three/three.core.min.js';
 import {CSS3DObject, CSS3DRenderer} from './vendor/three/CSS3DRenderer.js';
 
-const portraits = [
-  ['alyssa-marvin', 'Alyssa Marvin'],
-  ['patrick-wilson', 'Patrick Wilson'],
-  ['margaret-cho', 'Margaret Cho'],
-  ['sophia-torres', 'Sophia Torres'],
-  ['molly-ringwald', 'Molly Ringwald'],
-  ['julie-christeas', 'Julie Christeas'],
-];
-// Each print has a light display image and a full-resolution copy for the full-screen viewer.
-export const photos = [
-  ['on-set-7758', 'On the set of Run Amok'],
-  ['on-set-7817', 'Another moment on set'],
-  ['bts-img-0311', 'Cast and crew together at Sundance 2026'],
-  ...portraits.map(([slug, name]) => [slug, `${name} at Sundance 2026`, true]),
-].map(([slug, description, portrait = false]) => ({
-  src: `assets/bts/${slug}.avif`,
-  full: `assets/bts/full/${slug}.avif`,
-  description,
-  portrait,
-}));
 const spread = [
   [0, 0, .085], [-.13, .06, -.23], [.18, .105, .21],
   [.16, -.035, -.19], [-.20, -.1, .29], [-.04, .10, -.28],
   [-.17, .08, .10], [.075, -.13, -.05], [-.12, -.05, .19],
 ];
 
-export function mountPhotoStack(figure, reducedMotion) {
+// Photos come from content/behind-the-scenes.json via app.js: {src, full, description}.
+export async function mountPhotoStack(figure, reducedMotion, photos) {
   const table = figure.querySelector('.photo-table');
   const fallback = table.querySelector('.photo-fallback');
   const hint = figure.querySelector('#photo-hint');
@@ -51,8 +32,15 @@ export function mountPhotoStack(figure, reducedMotion) {
     print.append(image);
     const card = new CSS3DObject(print);
     card.userData.target = new Vector3();
+    card.userData.image = image;
     scene.add(card);
     return card;
+  });
+  // Tall photos get the portrait print shape; wait for sizes before laying out the stack.
+  await Promise.all(cards.map(card => card.userData.image.decode().catch(() => {})));
+  cards.forEach(card => {
+    const {naturalWidth, naturalHeight} = card.userData.image;
+    if (naturalHeight > naturalWidth) card.element.dataset.format = 'portrait';
   });
 
   let index = 0;
@@ -70,7 +58,7 @@ export function mountPhotoStack(figure, reducedMotion) {
   function arrange() {
     cards.forEach((card, cardIndex) => {
       const slot = (cardIndex - index + cards.length) % cards.length;
-      const [x, y, angle] = spread[slot];
+      const [x, y, angle] = spread[slot % spread.length];
       card.userData.target.set(x * cardWidth, y * cardWidth, -slot * 12);
       card.userData.angle = angle;
       card.element.dataset.top = String(slot === 0);
@@ -126,7 +114,9 @@ export function mountPhotoStack(figure, reducedMotion) {
     renderer.setSize(width, height);
     renderer.render(scene, camera);
     const wasSized = cardWidth > 0;
-    cardWidth = cards[0].element.offsetWidth;
+    // Offsets are measured against the landscape print width (portrait prints are .68 of it).
+    const sample = cards.find(card => card.element.dataset.format !== 'portrait') ?? cards[0];
+    cardWidth = sample.element.offsetWidth / (sample.element.dataset.format === 'portrait' ? .68 : 1);
     arrange();
     if (!wasSized) cards.forEach(card => {
       card.position.copy(card.userData.target);

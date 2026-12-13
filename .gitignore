@@ -2,3 +2,4 @@
 .openai/
 __pycache__/
 *.log
+.github/scripts/node_modules/

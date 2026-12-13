@@ -1,0 +1,103 @@
+{
+  "reviews": [
+    {
+      "quote": "beguiling, darkly comic",
+      "outlet": "TheWrap",
+      "author": "Elizabeth Weitzman",
+      "link": "https://www.thewrap.com/creative-content/movies/run-amok-review/",
+      "logo": "/assets/press/thewrap.svg",
+      "logoStyle": "wordmark",
+      "featured": true
+    },
+    {
+      "quote": "hilariously pitch-perfect in the most jaw-droppingly inappropriate way.",
+      "outlet": "Collider",
+      "author": "Taylor Gates",
+      "link": "https://collider.com/run-amok-review-patrick-wilson-molly-ringwald-sundance/",
+      "logo": "/assets/press/collider.svg",
+      "logoStyle": "wordmark",
+      "featured": true
+    },
+    {
+      "quote": "singular and essential",
+      "outlet": "The AU Review",
+      "author": "Peter Gray",
+      "link": "https://www.theaureview.com/watch/run-amok-sundance/",
+      "logo": "/assets/press/au.avif",
+      "logoStyle": "badge",
+      "featured": true
+    },
+    {
+      "quote": "A compelling oddball coming-of-age comedy, Run Amok is a gem.",
+      "outlet": "Mashable",
+      "author": "Kristy Puchko",
+      "link": "https://mashable.com/video/sundance-2026-top-5-films",
+      "logo": "/assets/press/mashable.svg",
+      "logoStyle": "square",
+      "featured": true
+    },
+    {
+      "quote": "gravitas and grace",
+      "outlet": "IndieWire",
+      "author": "Kate Erbland",
+      "link": "https://www.indiewire.com/lists/sundance-film-festival-2026-breakout-talents-discoveries/garrett-wareing-chasing-summer/",
+      "logo": "/assets/press/indiewire.svg",
+      "logoStyle": "wordmark",
+      "featured": true
+    },
+    {
+      "quote": "A bold idea that could spark the right kind of conversation.",
+      "outlet": "Deadline",
+      "author": "Pete Hammond",
+      "link": "https://deadline.com/2026/01/run-amok-review-student-musical-reliving-shooting-sundance-1236697211/",
+      "logo": "/assets/press/deadline.svg",
+      "logoStyle": "wordmark",
+      "featured": true
+    },
+    {
+      "quote": "Ms. Marvin’s combination of determination and weirdness lends the film some of the youthful exhilaration of *Rushmore*.",
+      "outlet": "The Wall Street Journal",
+      "author": "Kyle Smith",
+      "link": "https://www.wsj.com/arts-culture/film/sexually-charged-cinema-at-the-2026-sundance-film-festival-a55c6d18?gaa_at=eafs&gaa_n=AWEtsqeuF33QMwcN_OtqNkge86l6AYKKHLMhF0JNvoULGf1wdJDJCJYWt9aICQ20Js0%3D&gaa_ts=697d51b6&gaa_sig=TZGq7U0nOyUzLaSHAfiYZUh7Cvr9lCfoxECj62660Vuh2iZWz11vgmILk69-n5cAhTMNktCvimPlRKghT112ww%3D%3D",
+      "logo": "/assets/press/wsj.svg",
+      "logoStyle": "wordmark",
+      "featured": false
+    },
+    {
+      "quote": "Run Amok is an ambitious and audacious little film that delivers laughs while refusing to shy away from the harder questions beneath them... It’s a delicate balance, but Mager pulls it off.",
+      "outlet": "Cinapse",
+      "author": "Dan Tabor",
+      "link": "https://cinapse.co/2026/01/sundance-2026-run-amok-is-the-after-school-special-we-need-right-now/?utm_source=dlvr.it&utm_medium=twitter",
+      "logo": "/assets/press/cinapse.avif",
+      "logoStyle": "wordmark",
+      "featured": false
+    },
+    {
+      "quote": "Ambitious, powerful and timely, Run Amok left me speechless. A staggering feature debut that is equally heartbreaking, hilarious and uplifting.",
+      "outlet": "Movie Scene Canada",
+      "author": "Darren Movie Reviews",
+      "link": "https://x.com/dmoviereviews/status/2015985021258235940",
+      "logo": "/assets/press/moviescene.avif",
+      "logoStyle": "badge",
+      "featured": false
+    },
+    {
+      "quote": "Run Amok offers a searing indictment of the “thoughts and prayers” culture that values political correctness over real action.",
+      "outlet": "Collider",
+      "author": "Taylor Gates",
+      "link": "https://collider.com/run-amok-review-patrick-wilson-molly-ringwald-sundance/",
+      "logo": "/assets/press/collider.svg",
+      "logoStyle": "wordmark",
+      "featured": false
+    },
+    {
+      "quote": "Mager has a lot to say about the world and says it unapologetically... focusing on the healing that comes from art.",
+      "outlet": "The Rolling Tape",
+      "author": "Adam Patla",
+      "link": "https://therollingtape.com/review-tones-run-amok-in-nb-magers-feature-adaptation-of-oscar-qualifying-short/",
+      "logo": "/assets/press/rollingtape.avif",
+      "logoStyle": "badge",
+      "featured": false
+    }
+  ]
+}

@@ -2,7 +2,18 @@ const hero = document.querySelector('.hero');
 const menu = document.querySelector('.menu-toggle');
 const bar = document.querySelector('.bottom-nav');
 const navLinks = [...bar.querySelectorAll('a[href^="#"]')];
-const sections = [...document.querySelectorAll('main > section:not([hidden])')];
+// Editable content lives in content/*.json and is managed in Pages CMS (see .pages.yml).
+// Paths saved by the CMS start with "/"; the site is served from a subfolder, so they load relative.
+const asset = path => String(path ?? '').replace(/^\/+/, '');
+const safeURL = value => /^https?:\/\//i.test(String(value ?? '').trim()) ? String(value).trim() : '';
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+const loadContent = name => fetch(`content/${name}.json`, {cache:'no-cache'}).then(response => {
+  if (!response.ok) throw new Error(`content/${name}.json: ${response.status}`);
+  return response.json();
+});
+let sections = [];
+function refreshSections() { sections = [...document.querySelectorAll('main > section:not([hidden])')]; }
+refreshSections();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const compactNavigation = matchMedia('(max-width: 960px)');
 const bottomLinks = bar.querySelector('.bottom-links');
@@ -194,31 +205,40 @@ document.addEventListener('keydown',event=>{
   if (event.key === 'Tab') { event.preventDefault(); trailerClose.focus(); }
 });
 // Tap opens the trailer; dragging the circle repositions it without opening it.
-// Deliberately fictional screening data; replace this array when bookings are confirmed.
-const screeningData = [
-  { day: 6, city: 'New York', venue: 'Downtown Cinema', time: '10:45 AM ET', special: false },
-  { day: 6, city: 'New York', venue: 'Downtown Cinema', time: '2:30 PM ET', special: true },
-  { day: 6, city: 'New York', venue: 'Downtown Cinema', time: '9:45 PM ET', special: false },
-  { day: 6, city: 'Los Angeles', venue: 'Sunset Picture House', time: '11:00 AM PT', special: false },
-  { day: 6, city: 'Los Angeles', venue: 'Sunset Picture House', time: '3:15 PM PT', special: true },
-  { day: 6, city: 'New York', venue: 'Downtown Cinema', time: '7:00 PM ET', special: true },
-  { day: 6, city: 'Los Angeles', venue: 'Sunset Picture House', time: '7:30 PM PT', special: false },
-  { day: 7, city: 'Chicago', venue: 'Lakeside Cinema', time: '6:00 PM CT', special: true },
-  { day: 8, city: 'New York', venue: 'Downtown Cinema', time: '4:00 PM ET', special: false },
-  { day: 10, city: 'Los Angeles', venue: 'Sunset Picture House', time: '8:00 PM PT', special: true },
-  { day: 12, city: 'Chicago', venue: 'Lakeside Cinema', time: '7:00 PM CT', special: false },
-  { day: 13, city: 'New York', venue: 'Downtown Cinema', time: '7:30 PM ET', special: true },
-  { day: 15, city: 'Los Angeles', venue: 'Sunset Picture House', time: '5:00 PM PT', special: false },
-  { day: 18, city: 'Chicago', venue: 'Lakeside Cinema', time: '7:00 PM CT', special: true }
-];
-let screeningWeek = 0;
-let screeningDay = 6;
-let specialOnly = false;
+// Screenings come from content/screenings.json. Each entry's `starts` is the venue's local date and time.
+const screeningsCopy = document.querySelector('.screenings');
 const cityFilter = document.querySelector('#screening-city');
 const specialFilter = document.querySelector('#screening-special');
-function showtimeMinutes(time) {
-  const [, hour, minute, period] = time.match(/(\d+):(\d+) (AM|PM)/);
-  return (Number(hour) % 12 + (period === 'PM' ? 12 : 0)) * 60 + Number(minute);
+const screeningDates = document.querySelector('#screening-dates');
+const screeningSizeGuide = document.querySelector('.screening-size-guide');
+let upcomingScreenings = [];
+let firstScreeningDate;
+let screeningWeeks = 1;
+let screeningWeek = 0;
+let screeningDay = '';
+let renderedScreeningWeek = -1;
+let specialOnly = false;
+const pad = value => String(value).padStart(2, '0');
+const dayKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+function parseScreening(item) {
+  const match = String(item?.starts ?? '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!match || !item.venue) return null;
+  const [, year, month, day, hour = '0', minute = '0'] = match;
+  return {
+    day: `${year}-${month}-${day}`,
+    date: new Date(Number(year), Number(month) - 1, Number(day)),
+    minutes: Number(hour) * 60 + Number(minute),
+    venue: String(item.venue),
+    city: String(item.city ?? ''),
+    tickets: safeURL(item.tickets),
+    note: String(item.note ?? ''),
+    special: Boolean(item.qa),
+  };
+}
+function formatTime(minutes) {
+  const hour = Math.floor(minutes / 60);
+  return `${hour % 12 || 12}:${pad(minutes % 60)} ${hour < 12 ? 'am' : 'pm'}`;
 }
 function groupScreenings(items) {
   const venues = new Map();
@@ -227,51 +247,99 @@ function groupScreenings(items) {
     if (!venues.has(key)) venues.set(key, { city: item.city, venue: item.venue, shows: [] });
     venues.get(key).shows.push(item);
   });
-  return [...venues.values()].map(group => ({ ...group, shows: group.shows.sort((a,b) => showtimeMinutes(a.time) - showtimeMinutes(b.time)) }));
+  return [...venues.values()].map(group => ({ ...group, shows: group.shows.sort((a, b) => a.minutes - b.minutes) }));
+}
+function showtimeMarkup(item) {
+  const time = formatTime(item.minutes);
+  const inner = `<time>${time}</time>${item.special ? '<span class="screening-tag">Q&amp;A</span>' : ''}${item.note ? `<span class="screening-note">${escapeHTML(item.note)}</span>` : ''}`;
+  if (!item.tickets) return `<li><span class="showtime-chip" title="Tickets not yet available">${inner}</span></li>`;
+  const label = `Tickets for ${time}${item.special ? ' with Q&A' : ''} at ${item.venue} (opens in a new tab)`;
+  return `<li><a class="showtime-chip" href="${escapeHTML(item.tickets)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(label)}">${inner}</a></li>`;
 }
 function screeningResultsMarkup(matches) {
-  return matches.length ? groupScreenings(matches).map(group => `<article class="screening-theater"><h3>${group.venue}</h3><p class="theater-location">${group.city}</p><ul class="showtime-list">${group.shows.map(item => `<li><span class="showtime-chip" title="Tickets not yet available"><time>${item.time.replace(/ (ET|PT|CT)$/, '').toLowerCase()}</time>${item.special ? '<span class="screening-tag">Q&amp;A</span>' : ''}</span></li>`).join('')}</ul></article>`).join('') : '<p class="screening-empty">No screenings found. Try another date or location.</p>';
+  return matches.length ? groupScreenings(matches).map(group => `<article class="screening-theater"><h3>${escapeHTML(group.venue)}</h3>${group.city ? `<p class="theater-location">${escapeHTML(group.city)}</p>` : ''}<ul class="showtime-list">${group.shows.map(showtimeMarkup).join('')}</ul></article>`).join('') : '<p class="screening-empty">No screenings found. Try another date or location.</p>';
 }
-// Intrinsic sizing keeps all dates/filters at the tallest day's natural height.
-// CSS lays these non-interactive guides over one another, including on mobile.
-const screeningSizeGuide = document.querySelector('.screening-size-guide');
-[...new Set(screeningData.map(item => item.day))].forEach(day => {
-  const guide = document.createElement('div');
-  guide.innerHTML = screeningResultsMarkup(screeningData.filter(item => item.day === day));
-  screeningSizeGuide.append(guide);
-});
-const screeningDates = document.querySelector('#screening-dates');
-let renderedScreeningWeek = -1;
+function screeningMonthLabel(days) {
+  const month = date => date.toLocaleDateString('en-US', {month: 'long'});
+  const [first, last] = [days[0], days.at(-1)];
+  if (first.getFullYear() !== last.getFullYear()) return `${month(first)} ${first.getFullYear()} – ${month(last)} ${last.getFullYear()}`;
+  return first.getMonth() === last.getMonth() ? `${month(first)} ${first.getFullYear()}` : `${month(first)} – ${month(last)} ${last.getFullYear()}`;
+}
+function screeningWeekDays(week) {
+  return Array.from({length: 7}, (_, index) => addDays(firstScreeningDate, week * 7 + index));
+}
+// Week buttons skip weeks with no screenings.
+function screeningWeekHasShows(week) {
+  const days = screeningWeekDays(week).map(dayKey);
+  return upcomingScreenings.some(item => days.includes(item.day));
+}
+function nearbyScreeningWeek(step) {
+  for (let week = screeningWeek + step; week >= 0 && week < screeningWeeks; week += step) if (screeningWeekHasShows(week)) return week;
+  return -1;
+}
+function selectScreeningWeek(week) {
+  screeningWeek = Math.max(0, Math.min(screeningWeeks - 1, week));
+  const days = screeningWeekDays(screeningWeek).map(dayKey);
+  screeningDay = days.find(day => upcomingScreenings.some(item => item.day === day)) ?? days[0];
+  renderScreenings();
+}
 function renderScreenings() {
-  const start = 6 + screeningWeek * 7;
+  const days = screeningWeekDays(screeningWeek);
   if (renderedScreeningWeek !== screeningWeek) {
-    screeningDates.innerHTML = Array.from({length:7}, (_,index) => {
-      const day = start + index;
-      const weekday = new Date(2026,10,day).toLocaleDateString('en-US',{weekday:'short'});
-      return `<button type="button" data-day="${day}" aria-pressed="false" aria-label="${weekday}, November ${day}, 2026"><span>${weekday}</span><strong>${day}</strong></button>`;
+    screeningDates.innerHTML = days.map(date => {
+      const key = dayKey(date);
+      const weekday = date.toLocaleDateString('en-US', {weekday: 'short'});
+      const label = date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+      const hasShows = upcomingScreenings.some(item => item.day === key);
+      return `<button type="button" data-day="${key}" data-has-shows="${hasShows}" aria-pressed="false" aria-label="${label}"><span>${weekday}</span><strong>${date.getDate()}</strong></button>`;
     }).join('');
+    document.querySelector('#calendar-month').textContent = screeningMonthLabel(days);
     renderedScreeningWeek = screeningWeek;
   }
   screeningDates.querySelectorAll('button').forEach(button => {
-    button.setAttribute('aria-pressed', String(Number(button.dataset.day) === screeningDay));
+    button.setAttribute('aria-pressed', String(button.dataset.day === screeningDay));
   });
-  document.querySelector('#week-prev').disabled = screeningWeek === 0;
-  document.querySelector('#week-next').disabled = screeningWeek === 1;
-  const matches = screeningData.filter(item => item.day === screeningDay && (cityFilter.value === 'all' || item.city === cityFilter.value) && (!specialOnly || item.special));
+  document.querySelector('#week-prev').disabled = nearbyScreeningWeek(-1) < 0;
+  document.querySelector('#week-next').disabled = nearbyScreeningWeek(1) < 0;
+  const matches = upcomingScreenings.filter(item => item.day === screeningDay && (cityFilter.value === 'all' || item.city === cityFilter.value) && (!specialOnly || item.special));
   document.querySelector('#screening-results').innerHTML = screeningResultsMarkup(matches);
 }
-document.querySelector('#screening-dates').addEventListener('click', event => {
+function mountScreenings(list) {
+  const today = dayKey(new Date());
+  upcomingScreenings = (Array.isArray(list) ? list : []).map(parseScreening).filter(item => item && item.day >= today)
+    .sort((a, b) => a.day.localeCompare(b.day) || a.minutes - b.minutes);
+  const empty = upcomingScreenings.length === 0;
+  screeningsCopy.querySelectorAll('.calendar-heading, .date-strip, .screening-filters, .screening-results-frame').forEach(part => { part.hidden = empty; });
+  screeningsCopy.querySelector('.screenings-soon').hidden = !empty;
+  if (empty) return;
+  firstScreeningDate = upcomingScreenings[0].date;
+  const span = Math.round((upcomingScreenings.at(-1).date - firstScreeningDate) / 864e5);
+  screeningWeeks = Math.floor(span / 7) + 1;
+  const cities = [...new Set(upcomingScreenings.map(item => item.city).filter(Boolean))].sort();
+  cityFilter.replaceChildren(new Option('All locations', 'all'), ...cities.map(city => new Option(city, city)));
+  cityFilter.closest('label').hidden = cities.length < 2;
+  specialFilter.hidden = !upcomingScreenings.some(item => item.special);
+  // Intrinsic sizing keeps all dates/filters at the tallest day's natural height.
+  // CSS lays these non-interactive guides over one another, including on mobile.
+  screeningSizeGuide.replaceChildren(...[...new Set(upcomingScreenings.map(item => item.day))].map(day => {
+    const guide = document.createElement('div');
+    guide.innerHTML = screeningResultsMarkup(upcomingScreenings.filter(item => item.day === day));
+    return guide;
+  }));
+  renderedScreeningWeek = -1;
+  selectScreeningWeek(0);
+}
+screeningDates.addEventListener('click', event => {
   const button = event.target.closest('[data-day]');
   if (!button) return;
-  screeningDay = Number(button.dataset.day);
+  screeningDay = button.dataset.day;
   renderScreenings();
-  document.querySelector(`[data-day="${screeningDay}"]`).focus({preventScroll:true});
+  screeningDates.querySelector(`[data-day="${screeningDay}"]`).focus({preventScroll:true});
 });
-document.querySelector('#week-prev').addEventListener('click', () => { screeningWeek = 0; screeningDay = 6; renderScreenings(); });
-document.querySelector('#week-next').addEventListener('click', () => { screeningWeek = 1; screeningDay = 13; renderScreenings(); });
+document.querySelector('#week-prev').addEventListener('click', () => selectScreeningWeek(nearbyScreeningWeek(-1)));
+document.querySelector('#week-next').addEventListener('click', () => selectScreeningWeek(nearbyScreeningWeek(1)));
 cityFilter.addEventListener('change', renderScreenings);
 specialFilter.addEventListener('click', () => { specialOnly = !specialOnly; specialFilter.setAttribute('aria-pressed',String(specialOnly)); renderScreenings(); });
-renderScreenings();
 
 // Let a desktop mouse drag the cast row while touch and keyboard scrolling stay native.
 const castRow = document.querySelector('#cast-row');
@@ -391,15 +459,19 @@ function restoreEnvelopeFromHash() {
 window.addEventListener('hashchange', restoreEnvelopeFromHash);
 if (location.hash === '#notify') requestAnimationFrame(restoreEnvelopeFromHash);
 
-// Import Three.js only once the photo section approaches the viewport.
-const photoObserver = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  photoObserver.disconnect();
-  import('./photo-stack.js?v=r3-avif-2')
-    .then(({mountPhotoStack, photos}) => mountPhotoViewer(mountPhotoStack(photoStack, reducedMotion), photos))
-    .catch(error => console.error('Photo stack could not load.', error));
-}, {rootMargin:'700px'});
-photoObserver.observe(photoStack);
+function mountBehindTheScenes(photos) {
+  photoStack.querySelector('.photo-fallback img').src = photos[0].src;
+  // Import Three.js only once the photo section approaches the viewport.
+  const photoObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    photoObserver.disconnect();
+    import('./photo-stack.js?v=r3-cms-1')
+      .then(({mountPhotoStack}) => mountPhotoStack(photoStack, reducedMotion, photos))
+      .then(stack => mountPhotoViewer(stack, photos))
+      .catch(error => console.error('Photo stack could not load.', error));
+  }, {rootMargin:'700px'});
+  photoObserver.observe(photoStack);
+}
 
 // Full-screen viewer: shows the cached print at once, then swaps in the full-resolution copy.
 const photoZoom = document.querySelector('#photo-zoom');
@@ -456,6 +528,54 @@ function mountPhotoViewer(stack, photos) {
   photoViewer.addEventListener('pointercancel', () => { swipe = undefined; });
   photoZoom.hidden = false;
 }
+
+// Press quotes: featured reviews lead; the rest sit under "More".
+function pressQuoteMarkup(review) {
+  const outlet = escapeHTML(review.outlet);
+  const quote = escapeHTML(review.quote).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  const logoClass = ['square', 'badge'].includes(review.logoStyle) ? ` class="press-logo--${review.logoStyle}"` : '';
+  const mark = review.logo ? `<img${logoClass} src="${escapeHTML(asset(review.logo))}" alt="${outlet}" loading="lazy">` : `<span class="outlet-wordmark">${outlet}</span>`;
+  const link = safeURL(review.link);
+  const credit = link ? `<a href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" aria-label="Read the full piece from ${outlet} (opens in a new tab)">${mark}</a>` : mark;
+  return `<figure class="press-quote"><blockquote>“${quote}”</blockquote><figcaption>${credit}</figcaption></figure>`;
+}
+function renderPress(reviews) {
+  const valid = (Array.isArray(reviews) ? reviews : []).filter(review => review?.quote && review?.outlet);
+  document.querySelector('#press-featured').innerHTML = valid.filter(review => review.featured).map(pressQuoteMarkup).join('');
+  const more = valid.filter(review => !review.featured);
+  document.querySelector('#press-more').innerHTML = more.map(pressQuoteMarkup).join('');
+  document.querySelector('.press-more').hidden = more.length === 0;
+  return valid.length > 0;
+}
+
+// Section switches from content/sections.json. Screenings stay off unless switched on.
+const sectionSwitches = {screenings:['screenings'], press:['press'], cast:['cast', 'film'], behindTheScenes:['more'], stayInTheLoop:['notify']};
+function setSectionVisible(key, visible) {
+  sectionSwitches[key].forEach(id => { document.getElementById(id).hidden = !visible; });
+  bar.querySelectorAll(`a[href="#${sectionSwitches[key][0]}"]`).forEach(link => { link.hidden = !visible; });
+}
+Promise.allSettled(['sections', 'screenings', 'press', 'behind-the-scenes'].map(loadContent)).then(results => {
+  const [switches, screenings, press, behindTheScenes] = results.map(result => {
+    if (result.status === 'rejected') console.error('Content could not load.', result.reason);
+    return result.value ?? {};
+  });
+  const on = key => switches[key] ?? key !== 'screenings';
+  const photos = (behindTheScenes.photos ?? []).filter(item => item?.photo).map(item => {
+    const src = asset(item.photo);
+    return {src, full: src.replace(/(^|\/)assets\/bts\//, '$1assets/bts-full/'), description: String(item.caption || 'Behind the scenes on Run Amok')};
+  });
+  mountScreenings(screenings.screenings);
+  setSectionVisible('screenings', on('screenings'));
+  setSectionVisible('press', on('press') && renderPress(press.reviews));
+  setSectionVisible('cast', on('cast'));
+  setSectionVisible('behindTheScenes', on('behindTheScenes') && photos.length > 0);
+  setSectionVisible('stayInTheLoop', on('stayInTheLoop'));
+  if (on('behindTheScenes') && photos.length) mountBehindTheScenes(photos);
+  refreshSections();
+  scheduleScrollUpdate();
+  // Sections above may have changed height, so settle a deep link once content is in place.
+  if (location.hash.length > 1 && location.hash !== '#notify') document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+});
 
 let scrollFrame = 0;
 function scheduleScrollUpdate() {
