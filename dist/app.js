@@ -430,16 +430,44 @@ closeEnvelope.addEventListener('click', () => {
 envelope.addEventListener('keydown', event => {
   if (event.key === 'Escape' && notifySection.dataset.mode !== 'closed') closeEnvelope.click();
 });
-newsletterForm.addEventListener('submit', event => {
-  event.preventDefault();
-  // Local simulation. The address is neither retained nor sent to a service.
+const newsletterError = document.querySelector('#newsletter-error');
+const newsletterSubmit = newsletterForm.querySelector('button[type="submit"]');
+function showNewsletterSent(note) {
   newsletterForm.reset();
   const heading = document.createElement('strong');
   heading.textContent = 'Thanks for signing up!';
   const detail = document.createElement('small');
-  detail.textContent = 'This signup was simulated.';
+  detail.textContent = note;
   newsletterStatus.replaceChildren(heading, detail);
   setEnvelopeMode('sent');
+}
+// Signups go to the Resend worker named in data-endpoint. Without one the form stays a local simulation.
+newsletterForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const endpoint = newsletterForm.dataset.endpoint;
+  if (!endpoint) { showNewsletterSent('This signup was simulated.'); return; }
+  if (newsletterForm.getAttribute('aria-busy') === 'true') return;
+  newsletterError.hidden = true;
+  newsletterForm.setAttribute('aria-busy', 'true');
+  newsletterSubmit.disabled = true;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: newsletterEmail.value, website: newsletterForm.elements.website.value}),
+    });
+    if (response.ok) { showNewsletterSent("We'll be in touch."); return; }
+    newsletterError.textContent = response.status === 422
+      ? 'That email address doesn\u2019t look right. Please check it and try again.'
+      : 'Something went wrong. Please try again in a moment.';
+  } catch {
+    newsletterError.textContent = 'Couldn\u2019t reach us. Check your connection and try again.';
+  } finally {
+    newsletterForm.removeAttribute('aria-busy');
+    newsletterSubmit.disabled = false;
+  }
+  newsletterError.hidden = false;
+  newsletterEmail.focus({preventScroll:true});
 });
 function restoreEnvelopeFromHash() {
   if (location.hash === '#notify') {

@@ -568,6 +568,10 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .envelope-address input::placeholder { color: #48382d; opacity: 1; }
 .envelope-address button { flex: none; min-height: 44px; padding: 2px 7px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 .envelope-address button:hover { background: var(--tint); }
+.envelope-form[aria-busy="true"] button[type="submit"] { opacity: .5; cursor: progress; }
+.envelope-error { margin: 8px 0 0; font-size: 15px; }
+/* Honeypot for bots; never shown or announced. */
+.envelope-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .envelope-confirmation:empty { position: absolute; }
 .envelope-confirmation small { display: block; margin-top: 10px; font-size: 15px; }
 @media (max-width: 900px) {

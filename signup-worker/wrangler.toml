@@ -1,0 +1,17 @@
+# Cloudflare Worker that takes signups from the "Stay in the Loop" envelope
+# and passes them to Resend. Secrets never go in this file: set them with
+#   npx wrangler secret put RESEND_API_KEY
+name = "run-amok-signup"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Pages allowed to post signups, comma separated, no trailing slash.
+ALLOWED_ORIGINS = "https://rommelnunez.github.io,http://localhost:8768"
+# Optional Resend segment ID to file new contacts under.
+RESEND_SEGMENT_ID = ""
+# Welcome email. Leave WELCOME_FROM empty to collect addresses without emailing.
+# It must use the domain verified in Resend, e.g. "Run Amok <hello@runamokfilm.com>".
+WELCOME_FROM = ""
+WELCOME_REPLY_TO = ""
+WELCOME_SUBJECT = "You're in the loop"

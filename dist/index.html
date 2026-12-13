@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f0b22b">
 <title>Run Amok</title>
-<link rel="stylesheet" href="styles.css?v=r3-cms-2">
+<link rel="stylesheet" href="styles.css?v=r3-signup-1">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rommelnunez.github.io/run-amok-site-2026-r2/">
 <meta property="og:title" content="Run Amok">
@@ -177,18 +177,21 @@
         <span class="envelope-open-copy"><span class="envelope-title">Stay in<br>the Loop</span><span class="envelope-tagline">Be in touch. Get involved. Say Hi.</span></span>
       </button>
       <button id="envelope-close" class="text-control" type="button" hidden>Back to envelope</button>
-      <form id="newsletter-form" class="envelope-form" hidden>
+      <!-- data-endpoint: the deployed signup worker URL (see signup-worker/README.md). Empty keeps signups off. -->
+      <form id="newsletter-form" class="envelope-form" data-endpoint="" hidden>
         <label for="newsletter-email">Stay in the Loop</label>
         <div class="envelope-address">
-          <input id="newsletter-email" type="email" name="email" autocomplete="email" placeholder="Your email address" required>
+          <input id="newsletter-email" type="email" name="email" autocomplete="email" placeholder="Your email address" required aria-describedby="newsletter-error">
           <button type="submit" aria-label="Subscribe">Send</button>
         </div>
+        <input class="envelope-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p id="newsletter-error" class="envelope-error" role="alert" hidden></p>
       </form>
       <div class="envelope-confirmation" id="newsletter-status" role="status" aria-live="polite"></div>
     </div>
 </section></main><nav class="bottom-nav" aria-label="Main navigation" data-open="false"><a class="home-link" aria-label="Run Amok home" aria-current="location" href="#home"><svg class="home-icon" viewbox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"></path></svg></a><div class="bottom-links" id="bottom-links">
 <a href="#screenings" hidden>Screenings</a><a href="#press">Press</a><a href="#cast">Cast &amp; Filmmakers</a><a href="#more">Behind the scenes</a><a href="#notify">Get Involved</a>
 </div>
-<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="bottom-links"><span class="menu-icon" aria-hidden="true"></span><span>Menu</span></button><a class="nav-instagram" href="https://www.instagram.com/runamokfilm/" target="_blank" rel="noopener noreferrer" aria-label="Follow Run Amok on Instagram (opens in a new tab)"><svg viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="instagram-dot" cx="17.5" cy="6.5" r="1"></circle></svg><span>Follow us on Instagram</span></a></nav><script src="app.js?v=r3-cms-2" defer></script>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="bottom-links"><span class="menu-icon" aria-hidden="true"></span><span>Menu</span></button><a class="nav-instagram" href="https://www.instagram.com/runamokfilm/" target="_blank" rel="noopener noreferrer" aria-label="Follow Run Amok on Instagram (opens in a new tab)"><svg viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="instagram-dot" cx="17.5" cy="6.5" r="1"></circle></svg><span>Follow us on Instagram</span></a></nav><script src="app.js?v=r3-signup-1" defer></script>
 </body>
 </html>
