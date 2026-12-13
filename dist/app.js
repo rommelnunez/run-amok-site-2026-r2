@@ -70,9 +70,7 @@ const trailerClose = document.querySelector('.trailer-close');
 const trailerReveal = document.querySelector('.trailer-reveal');
 const hoverPointer = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)');
 let pointerFrame = 0;
-let pointerPosition = null;
 let pointerTarget = null;
-let pointerTime = 0;
 let portalFrame = 0;
 let closeTimer = 0;
 let revealDrag = null;
@@ -81,29 +79,22 @@ function canReveal() { return !['opening', 'open', 'closing'].includes(hero.data
 function cancelRevealHover() {
   cancelAnimationFrame(pointerFrame);
   pointerFrame = 0;
-  pointerPosition = pointerTarget = null;
+  pointerTarget = null;
   if (canReveal()) hero.dataset.reveal = '';
 }
-function followPointer(time) {
+// The play button and window track the cursor directly, once per frame, with no easing.
+function followPointer() {
   pointerFrame = 0;
   if (!canReveal() || !pointerTarget) return;
-  const blend = 1 - Math.exp(-Math.min(time - pointerTime || 16, 48) / 55);
-  pointerTime = time;
-  pointerPosition.x += (pointerTarget.x - pointerPosition.x) * blend;
-  pointerPosition.y += (pointerTarget.y - pointerPosition.y) * blend;
-  const moving = Math.hypot(pointerTarget.x - pointerPosition.x, pointerTarget.y - pointerPosition.y) > .15;
-  if (!moving) pointerPosition = {...pointerTarget};
-  hero.style.setProperty('--pointer-x', `${pointerPosition.x}px`);
-  hero.style.setProperty('--pointer-y', `${pointerPosition.y}px`);
+  hero.style.setProperty('--pointer-x', `${pointerTarget.x}px`);
+  hero.style.setProperty('--pointer-y', `${pointerTarget.y}px`);
   if (hero.dataset.reveal !== 'hover') hero.dataset.reveal = 'hover';
-  if (moving) pointerFrame = requestAnimationFrame(followPointer);
 }
 hero.addEventListener('pointermove', event => {
   if (revealDrag || !canReveal() || event.pointerType === 'touch' || !hoverPointer.matches || reducedMotion.matches) return;
   if (event.target.closest('a')) { cancelRevealHover(); return; }
   const bounds = hero.getBoundingClientRect();
   pointerTarget = {x: event.clientX - bounds.left, y: event.clientY - bounds.top};
-  if (!pointerPosition) { pointerPosition = {...pointerTarget}; pointerTime = performance.now(); }
   if (!pointerFrame) pointerFrame = requestAnimationFrame(followPointer);
 });
 hero.addEventListener('pointerleave',()=>{ if (!revealDrag) cancelRevealHover(); });
