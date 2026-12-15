@@ -298,30 +298,17 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   transform-origin: 50% 100%;
 }
 .cast-piece--jim-kaplan img, .cast-piece--bill-camp img { scale: -1 1; }
-.cast-person-name {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 0;
-  padding: 5px 9px;
-  color: var(--ink);
-  background: var(--color-yellow);
-  font-size: clamp(12px, 1vw, 16px);
-  font-weight: 600;
-  line-height: 1.1;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate(-50%, 20%);
-  transition: opacity 150ms ease, transform 150ms ease;
-}
-.cast-person-role { display: block; font-weight: 400; }
+/* Each button keeps the name and role in its markup (the caption reads them from there);
+   the caption above and below the stage shows them, so the per-person tag stays hidden. */
+.cast-person-name { display: none; }
+/* "Actor is" above the stage, the character below. app.js fills both from the hovered,
+   focused or tapped person; the buttons' own labels carry the same text for screen readers. */
+.cast-section .section-title { margin-bottom: clamp(10px, 1.6vw, 20px); }
+.cast-section .cast-caption { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
 .cast-person:has(button:is(:hover, :focus-visible, [aria-pressed="true"])) { z-index: 6; }
 .cast-person button:hover img,
 .cast-person button:focus-visible img,
 .cast-person button[aria-pressed="true"] img { transform: scale(1.07); }
-.cast-person button:hover .cast-person-name,
-.cast-person button:focus-visible .cast-person-name,
-.cast-person button[aria-pressed="true"] .cast-person-name { opacity: 1; transform: translate(-50%, 0); }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cast-piece--alyssa-harp { --x: 1.56%; --y: 15.33%; --w: 14.79%; }
 .cast-piece--jim-kaplan { --x: 14.06%; --y: 27.10%; --w: 7.32%; }

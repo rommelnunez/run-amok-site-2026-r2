@@ -371,13 +371,36 @@ castRow.addEventListener('pointercancel', () => {
   delete castRow.dataset.dragging;
 });
 castRow.addEventListener('lostpointercapture', () => { delete castRow.dataset.dragging; });
+// Caption: "Actor is" above the stage and the character below. A mouse hover or keyboard
+// focus previews a person; a click or tap selects them, and the caption falls back to the
+// selection (or the first person) when the preview ends. Names come from each button's tag.
+const castActor = document.querySelector('[data-cast-actor]');
+const castRole = document.querySelector('[data-cast-role]');
+const castPeople = [...castRow.querySelectorAll('.cast-person button')];
+function showCastCaption(button) {
+  const tag = button.querySelector('.cast-person-name');
+  castActor.textContent = tag.firstChild.textContent.trim();
+  castRole.textContent = tag.querySelector('.cast-person-role').textContent;
+}
+function restoreCastCaption() {
+  showCastCaption(castPeople.find(person => person.getAttribute('aria-pressed') === 'true') || castPeople[0]);
+}
+castRow.addEventListener('pointerover', event => {
+  const button = event.target.closest('.cast-person button');
+  if (event.pointerType === 'mouse' && button && !castDrag?.dragging) showCastCaption(button);
+});
+castRow.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') restoreCastCaption(); });
+castRow.addEventListener('focusin', event => {
+  const button = event.target.closest('.cast-person button');
+  if (button) showCastCaption(button);
+});
+castRow.addEventListener('focusout', event => { if (!castRow.contains(event.relatedTarget)) restoreCastCaption(); });
 castRow.addEventListener('click', event => {
   if (suppressCastClick) { event.preventDefault(); event.stopPropagation(); return; }
   const button = event.target.closest('.cast-person button');
   if (!button) return;
-  const nextPressed = button.getAttribute('aria-pressed') !== 'true';
-  castRow.querySelectorAll('.cast-person button').forEach(person => person.setAttribute('aria-pressed', 'false'));
-  button.setAttribute('aria-pressed', String(nextPressed));
+  castPeople.forEach(person => person.setAttribute('aria-pressed', String(person === button)));
+  showCastCaption(button);
 });
 castRow.addEventListener('dragstart', event => event.preventDefault());
 // On phones, vertical page scrolling pans the pinned cast stage. Scrolling stays native.
