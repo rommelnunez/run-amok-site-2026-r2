@@ -68,6 +68,7 @@ const revealTrigger = document.querySelector('.reveal-trigger');
 const trailerControls = document.querySelector('.trailer-controls');
 const trailerClose = document.querySelector('.trailer-close');
 const trailerReveal = document.querySelector('.trailer-reveal');
+const trailerVideo = document.querySelector('.trailer-video');
 const hoverPointer = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)');
 let pointerFrame = 0;
 let pointerTarget = null;
@@ -119,6 +120,7 @@ function closeTrailer() {
   if (canReveal() || hero.dataset.reveal === 'closing') return;
   const wasOpening = hero.dataset.reveal === 'opening';
   cancelAnimationFrame(portalFrame);
+  trailerVideo.src = 'about:blank';
   hero.dataset.reveal = 'closing';
   if (reducedMotion.matches || wasOpening) finishClosingTrailer();
   else closeTimer = setTimeout(finishClosingTrailer, 700);
@@ -182,6 +184,7 @@ revealTrigger.addEventListener('click', event => {
   trailerControls.hidden = false;
   trailerControls.setAttribute('role','dialog');
   trailerControls.setAttribute('aria-modal','true');
+  trailerVideo.src = trailerVideo.dataset.src;
   bar.inert = true;
   sections.filter(section=>section!==hero).forEach(section=>section.inert=true);
   trailerClose.focus({preventScroll:true});
@@ -193,7 +196,8 @@ trailerClose.addEventListener('click',()=>closeTrailer());
 document.addEventListener('keydown',event=>{
   if (canReveal()) return;
   if (event.key === 'Escape') closeTrailer();
-  if (event.key === 'Tab') { event.preventDefault(); trailerClose.focus(); }
+  // Tab moves between the close button and the player; keys pressed inside the player stay with YouTube.
+  if (event.key === 'Tab') { event.preventDefault(); (document.activeElement === trailerClose ? trailerVideo : trailerClose).focus(); }
 });
 // Tap opens the trailer; dragging the circle repositions it without opening it.
 // Screenings come from content/screenings.json. Each entry's `starts` is the venue's local date and time.

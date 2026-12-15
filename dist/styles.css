@@ -222,14 +222,15 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .trailer-controls button, .trailer-controls input { pointer-events: auto; }
 .trailer-controls :focus-visible { outline-color: #fff; }
 .trailer-close { position: absolute; top: 24px; right: 24px; width: 48px; height: 48px; border-radius: 50%; background: #0008; color: #fff; font-size: 23px; }
-.playback-bar { position: absolute; bottom: max(24px,env(safe-area-inset-bottom)); left: 5%; width: 90%; display: flex; align-items: center; gap: 20px; padding: 18px 24px; border-radius: 99px; background: #0009; backdrop-filter: blur(14px); }
-.playback-bar input { flex: 1; min-width: 30px; accent-color: var(--color-yellow); }
+/* The portal's photo stays visible around the player under a dark scrim; the player keeps 16:9 inside the space left by the close button. */
+.trailer-controls { background: #000000a6; }
+.trailer-player { position: absolute; inset: 0; display: grid; place-items: center; padding: 88px clamp(12px, 5vw, 72px) max(24px, env(safe-area-inset-bottom)); pointer-events: none; }
+.trailer-video { display: block; width: min(100%, (100svh - 112px) * 16 / 9, 1440px); aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 10px; background: #000; box-shadow: 0 24px 80px #0009; pointer-events: auto; }
 @keyframes controls-enter { from { opacity: 0; } to { opacity: 1; } }
 @media (hover:none), (max-width:700px) {
  .hero { --pointer-x: 50%; --pointer-y: 41%; --reveal-radius: 68px; }
  .hero:not([data-reveal="open"]):not([data-reveal="opening"]):not([data-reveal="closing"]) .trailer-reveal { clip-path: circle(var(--reveal-radius) at var(--pointer-x) var(--pointer-y)); }
  .hero:not([data-reveal="open"]):not([data-reveal="opening"]):not([data-reveal="closing"]) .reveal-trigger { opacity: 1; width: 195px; height: 195px; }
- .playback-bar { gap: 10px; padding: 16px; font-size: 12px; }
 }
 /* Cast and film */
 .text-control { min-height: 44px; padding: 0 3px; font-size: 13px; font-weight: 500; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
