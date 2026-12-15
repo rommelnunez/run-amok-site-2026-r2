@@ -361,6 +361,19 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   justify-content: center;
 }
 .cast-section[data-scroll-linked="true"] .cast-row { overflow-x: hidden; padding-bottom: 24px; scroll-snap-type: none; touch-action: pan-y; }
+/* Where supported, the browser ties the pan to the scroll position itself (off the main
+   thread), so the cast moves in lockstep with the page instead of a frame behind. The
+   section's "contain" range runs from its top meeting the screen top to its bottom meeting
+   the screen bottom, the same span app.js uses for its fallback. */
+@supports (animation-timeline: view()) {
+  .cast-section[data-scroll-linked="true"] { view-timeline: --cast-pin block; }
+  .cast-section[data-scroll-linked="true"] .cast-stage {
+    animation: cast-pan linear both;
+    animation-timeline: --cast-pin;
+    animation-range: contain 0% contain 100%;
+  }
+}
+@keyframes cast-pan { from { translate: 0; } to { translate: calc(-1 * var(--cast-pan)); } }
 @media (hover: hover) and (pointer: fine) { .cast-row { cursor: grab; } }
 .cast-row[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 @media (prefers-reduced-motion: reduce) {

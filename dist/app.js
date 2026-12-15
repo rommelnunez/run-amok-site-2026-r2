@@ -381,14 +381,16 @@ castRow.addEventListener('click', event => {
 });
 castRow.addEventListener('dragstart', event => event.preventDefault());
 // On phones, vertical page scrolling pans the pinned cast stage. Scrolling stays native.
+// Browsers with scroll-driven animations pan it in CSS (styles.css); this script is the fallback.
 const castSection = document.querySelector('#cast');
+const castPanInCss = CSS.supports('animation-timeline: view()');
 const castScrollLinked = matchMedia('(max-width: 700px) and (prefers-reduced-motion: no-preference)');
 function syncCastScrollLink() {
   castSection.dataset.scrollLinked = String(castScrollLinked.matches);
   updateCastPan();
 }
 function updateCastPan() {
-  if (!castScrollLinked.matches) return;
+  if (!castScrollLinked.matches || castPanInCss) return;
   const box = castSection.getBoundingClientRect();
   const travel = box.height - innerHeight;
   const progress = travel > 0 ? Math.min(1, Math.max(0, -box.top / travel)) : 0;
