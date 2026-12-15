@@ -12,6 +12,6 @@ ALLOWED_ORIGINS = "https://runamokmovie.com,https://www.runamokmovie.com,https:/
 RESEND_SEGMENT_ID = ""
 # Welcome email. Leave WELCOME_FROM empty to collect addresses without emailing.
 # It must use the domain verified in Resend, e.g. "Run Amok <hello@runamokfilm.com>".
-WELCOME_FROM = ""
+WELCOME_FROM = "Run Amok <hello@runamokmovie.com>"
 WELCOME_REPLY_TO = ""
 WELCOME_SUBJECT = "You're in the loop"

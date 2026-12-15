@@ -11,12 +11,12 @@ Resend API key lives only in Cloudflare as a secret, never in this repository.
    create a segment and copy its ID.
 2. In `wrangler.toml`, set `ALLOWED_ORIGINS` to the site's address(es),
    `RESEND_SEGMENT_ID`, and `WELCOME_FROM` on the verified domain.
-3. From this folder:
+3. From this folder (the key needs Full access, since it creates contacts):
 
    ```sh
    npx wrangler login
-   npx wrangler secret put RESEND_API_KEY
    npx wrangler deploy
+   npx wrangler secret put RESEND_API_KEY
    ```
 
 4. Put the URL Wrangler prints into `data-endpoint` on `#newsletter-form` in
