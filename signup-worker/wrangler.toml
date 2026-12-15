@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Pages allowed to post signups, comma separated, no trailing slash.
-ALLOWED_ORIGINS = "https://rommelnunez.github.io,http://localhost:8768"
+ALLOWED_ORIGINS = "https://runamokmovie.com,https://www.runamokmovie.com,https://rommelnunez.github.io,http://localhost:8768"
 # Optional Resend segment ID to file new contacts under.
 RESEND_SEGMENT_ID = ""
 # Welcome email. Leave WELCOME_FROM empty to collect addresses without emailing.
