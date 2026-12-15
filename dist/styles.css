@@ -1,27 +1,4 @@
-@font-face {
-  font-family: 'Belanosima';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/belanosima/v4/3y9k6bI8ejDo_3MfCDSLxAA.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Belanosima';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/belanosima/v4/3y9n6bI8ejDo_3MfCDSL_Nh1M3o.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Belanosima';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/belanosima/v4/3y9n6bI8ejDo_3MfCDSL_Lx0M3o.ttf) format('truetype');
-}
-
-
-
+/* Balboa comes from the Adobe Fonts kit linked in index.html, matching the poster's type. */
 @font-face {
   font-family: Caveat;
   font-style: normal;
@@ -32,7 +9,7 @@
 
 :root {
  --font-site: system-ui, sans-serif;
- --font-display: Belanosima, var(--font-site);
+ --font-display: balboa-condensed, var(--font-site);
  --color-yellow: #f0b22b;
  --font-hand: Caveat, "Segoe Print", cursive;
  --ink: #000;
@@ -74,7 +51,7 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .director-credit { margin: 8px 0 0; text-align: center; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.3; }
 .page-section { position: relative; padding: 80px 6% 120px; min-height: 85svh; scroll-margin-top: 0; }
 .screen-copy { width: min(100%,1080px); margin-inline: auto; text-align: center; }
-.screen-copy > h2, .section-title, .screenings-heading h2 { margin: 0 0 40px; font-family: var(--font-display); font-weight: 400; font-size: clamp(40px,6vw,80px); line-height: 1.05; letter-spacing: -.035em; }
+.screen-copy > h2, .section-title, .screenings-heading h2 { margin: 0 0 40px; font-family: var(--font-display); font-weight: 400; font-size: clamp(40px,6vw,80px); line-height: 1.05; letter-spacing: .01em; }
 .screen-copy p { font-size: clamp(18px,2vw,24px); line-height: 1.4; }
 #screenings { min-height: 0; padding-bottom: 24px; }
 /* Screenings calendar */

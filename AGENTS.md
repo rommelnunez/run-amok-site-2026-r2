@@ -17,5 +17,5 @@
 - Editable content lives in `dist/content/*.json` (sections, screenings, press, behind-the-scenes) and is edited by the client in Pages CMS, configured by `.pages.yml`. The page renders these files at runtime; do not hard-code that content back into `index.html`.
 - Press wording in `dist/content/press.json` is the approved source. Do not invent or paraphrase quoted reviews.
 - The Pages workflow converts CMS uploads to AVIF (`.github/scripts/optimize-images.mjs`): BTS photos get a display copy in `assets/bts/` and a full-screen copy in `assets/bts-full/`. Encode AVIFs as single images in sRGB; tiled (grid) AVIFs from macOS `sips` do not paint in Chromium.
-- Belanosima remains in place pending the client's answer about production typography.
+- Display type is Balboa Condensed from the Adobe Fonts kit `lrk8pdo` (linked in `index.html`), matching the poster. Fonts added to that kit become available as `balboa`, `balboa-condensed` and `balboa-extra-condensed`.
 - Newsletter signups post to the Cloudflare Worker in `signup-worker/`, which saves Resend contacts. Its URL goes in `data-endpoint` on `#newsletter-form`; empty means the form stays simulated. Never put the Resend API key in this repository: it is a Wrangler secret.
