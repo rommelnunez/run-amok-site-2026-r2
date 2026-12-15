@@ -229,7 +229,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .cast-stage {
   position: relative;
   --cast-glow: drop-shadow(0 0 3px rgb(255 255 255 / .75)) drop-shadow(0 0 12px rgb(255 244 210 / .7));
-  width: max(100%, 760px);
+  width: 100%;
   max-width: 1100px;
   aspect-ratio: 7263 / 3570;
   margin: 0 auto;
@@ -335,7 +335,8 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   }
 }
 @keyframes cast-pan { from { translate: 0; } to { translate: calc(-1 * var(--cast-pan)); } }
-@media (hover: hover) and (pointer: fine) { .cast-row { cursor: grab; } }
+/* Only phones' wider stage can be dragged sideways; on desktop the whole lineup fits. */
+@media (hover: hover) and (pointer: fine) and (max-width: 700px) { .cast-row { cursor: grab; } }
 .cast-row[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 @media (prefers-reduced-motion: reduce) {
   .cast-person img, .cast-person-name { transition: none; }
