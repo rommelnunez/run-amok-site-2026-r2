@@ -573,6 +573,12 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .envelope-error { margin: 8px 0 0; font-size: 15px; }
 /* Honeypot for bots; never shown or announced. */
 .envelope-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+/* The form takes focus when the envelope opens on touch screens; the field inside shows its own focus. */
+.envelope-form:focus { outline: none; }
+/* While typing on a touch screen the keyboard shrinks the view and the fixed nav would float over the page, so it steps aside. */
+@media (hover: none) and (pointer: coarse) {
+  body:has(#newsletter-email:focus) .bottom-nav { opacity: 0; visibility: hidden; pointer-events: none; }
+}
 .envelope-confirmation:empty { position: absolute; }
 .envelope-confirmation small { display: block; margin-top: 10px; font-size: 15px; }
 @media (max-width: 900px) {

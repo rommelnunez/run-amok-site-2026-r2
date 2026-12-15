@@ -399,6 +399,8 @@ syncCastScrollLink();
 
 const photoStack = document.querySelector('.photo-stack');
 const notifySection = document.querySelector('.notify-section');
+// Touch screens: the keyboard opens only on a direct tap, and while the envelope is still growing the browser scrolls to the wrong spot. There, opening focuses the form itself (no keyboard) and the visitor taps the field.
+const touchScreen = matchMedia('(hover: none) and (pointer: coarse)');
 const envelope = notifySection.querySelector('.envelope');
 const openEnvelope = document.querySelector('#envelope-open');
 const closeEnvelope = document.querySelector('#envelope-close');
@@ -414,7 +416,7 @@ function setEnvelopeMode(mode, focus = true) {
   newsletterForm.hidden = mode !== 'address';
   if (mode !== 'sent') newsletterStatus.replaceChildren();
   if (focus) {
-    if (mode === 'address') newsletterEmail.focus({preventScroll:true});
+    if (mode === 'address') (touchScreen.matches ? newsletterForm : newsletterEmail).focus({preventScroll:true});
     else if (isClosed) openEnvelope.focus({preventScroll:true});
     else closeEnvelope.focus({preventScroll:true});
   }
