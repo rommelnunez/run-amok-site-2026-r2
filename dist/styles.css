@@ -281,12 +281,15 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .cast-section .cast-caption { margin: 0; text-align: center; font-family: var(--font-display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
 /* The highlighted person glows instead of growing: each piece stays in its place and layer,
    so its cut edges stay tucked under whoever stands in front. */
-.cast-person button:focus-visible img,
-.cast-person button[aria-pressed="true"] img { filter: var(--cast-glow); }
-/* Hover glows only with a real mouse: touch screens keep :hover on whatever a finger
-   brushed while scrolling, which read as a selection. */
-@media (hover: hover) and (pointer: fine) {
+.cast-person button:focus-visible img { filter: var(--cast-glow); }
+/* With a mouse the glow follows the pointer only; the selection still sets the caption.
+   Touch screens and narrow windows, where scrolling or a tap selects, light the selection.
+   Hover is left out on touch: it sticks to whatever a finger brushed while scrolling. */
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
   .cast-person button:hover img { filter: var(--cast-glow); }
+}
+@media not ((hover: hover) and (pointer: fine) and (min-width: 701px)) {
+  .cast-person button[aria-pressed="true"] img { filter: var(--cast-glow); }
 }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 29.79%; --layer: 3; }
