@@ -251,21 +251,20 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 }
 .cast-stage {
   position: relative;
-  width: max(100%, 1180px);
-  max-width: 1920px;
-  aspect-ratio: 1920 / 535;
+  --cast-glow: drop-shadow(0 0 3px rgb(255 255 255 / .75)) drop-shadow(0 0 12px rgb(255 244 210 / .7));
+  width: max(100%, 760px);
+  max-width: 1100px;
+  aspect-ratio: 7263 / 3570;
   margin: 0 auto;
   padding: 0;
   list-style: none;
   scroll-snap-align: start;
 }
-/* Lineup. Each piece sets its position (--x, --y, --w) as a share of the 1920 x 535
-   stage. The pieces from the poster's scene (the harp through Nuha) keep the poster's
-   own spacing, so they fit back together exactly as composed; each runs a few pixels
-   under the pieces in front of it so no seam shows. Jim, Sophia and the adult cast
-   follow. --layer stacks back to front: doors and flats, standing students, cast, then
-   the students lying on the floor. A hovered or selected person rises above the rest.
-   Markup runs left to right for keyboard order. */
+/* Lineup: the poster's scene, cut into pieces. Each piece sets its position (--x, --y,
+   --w) as a share of the stage, which has the scene's own proportions, so the pieces fit
+   back together exactly as composed; each runs a few pixels under the pieces in front of
+   it so no seam shows. --layer stacks back to front: doors and flat, standing students,
+   then the students lying on the floor. Markup runs left to right for keyboard order. */
 .cast-person, .cast-prop {
   position: absolute;
   z-index: var(--layer, 4);
@@ -294,10 +293,8 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   -webkit-user-drag: none;
 }
 .cast-person img {
-  transition: transform 220ms cubic-bezier(.2,.75,.25,1), filter 220ms ease;
-  transform-origin: 50% 100%;
+  transition: filter 220ms ease;
 }
-.cast-piece--jim-kaplan img, .cast-piece--bill-camp img { scale: -1 1; }
 /* Each button keeps the name and role in its markup (the caption reads them from there);
    the caption above and below the stage shows them, so the per-person tag stays hidden. */
 .cast-person-name { display: none; }
@@ -305,41 +302,32 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
    focused or tapped person; the buttons' own labels carry the same text for screen readers. */
 .cast-section .section-title { margin-bottom: clamp(10px, 1.6vw, 20px); }
 .cast-section .cast-caption { margin: 0; text-align: center; font-family: var(--font-display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
-.cast-person:has(button:is(:focus-visible, [aria-pressed="true"])) { z-index: 6; }
+/* The highlighted person glows instead of growing: each piece stays in its place and layer,
+   so its cut edges stay tucked under whoever stands in front. */
 .cast-person button:focus-visible img,
-.cast-person button[aria-pressed="true"] img { transform: scale(1.07); }
-/* Hover lifts a person only with a real mouse: touch screens keep :hover on whatever a
-   finger brushed while scrolling, which read as a selection. */
+.cast-person button[aria-pressed="true"] img { filter: var(--cast-glow); }
+/* Hover glows only with a real mouse: touch screens keep :hover on whatever a finger
+   brushed while scrolling, which read as a selection. */
 @media (hover: hover) and (pointer: fine) {
-  .cast-person:has(button:hover) { z-index: 6; }
-  .cast-person button:hover img { transform: scale(1.07); }
+  .cast-person button:hover img { filter: var(--cast-glow); }
 }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.cast-piece--alyssa-harp { --x: 1.25%; --y: 6.73%; --w: 14.65%; --layer: 3; }
-.cast-piece--allan-lopez { --x: 10.04%; --y: 62.25%; --w: 17.45%; --layer: 5; }
-.cast-piece--blue-tee { --x: 14.92%; --y: 25.59%; --w: 5.03%; --layer: 2; }
-.cast-piece--door-left { --x: 18.78%; --y: 20.82%; --w: 11.33%; --layer: 1; }
-.cast-piece--grace-reiter { --x: 25.28%; --y: 26.34%; --w: 6.21%; --layer: 2; }
-.cast-piece--pilot-bunch { --x: 26.95%; --y: 71.34%; --w: 3.53%; --layer: 3; }
-.cast-piece--set-flat { --x: 29.61%; --y: 45.32%; --w: 8.74%; --layer: 1; }
-.cast-piece--jesus-del-orden { --x: 32.88%; --y: 68.38%; --w: 4.81%; --layer: 3; }
-.cast-piece--door-right { --x: 38.16%; --y: 15.43%; --w: 11.14%; --layer: 1; }
-.cast-piece--jesus-legs { --x: 43.14%; --y: 67.53%; --w: 3.57%; --layer: 2; }
-.cast-piece--nuha-jes-izman { --x: 37.01%; --y: 66.58%; --w: 13.42%; --layer: 5; }
-.cast-piece--jim-kaplan { --x: 50.80%; --y: 27.10%; --w: 7.32%; }
-.cast-piece--set-flat-3 { --x: 54.70%; --y: 62.00%; --w: 8.02%; --layer: 3; }
-.cast-piece--sophia-torres { --x: 56.25%; --y: 30.47%; --w: 4.61%; --layer: 2; }
-.cast-piece--set-flat-2 { --x: 61.00%; --y: 62.00%; --w: 8.02%; --layer: 3; }
-.cast-piece--molly-ringwald { --x: 61.00%; --y: 34.70%; --w: 5.30%; --layer: 2; }
-.cast-piece--patrick-wilson { --x: 66.80%; --y: 18.13%; --w: 7.29%; }
-.cast-piece--margaret-cho { --x: 74.10%; --y: 14.02%; --w: 9.58%; }
-.cast-piece--elizabeth-marvel { --x: 83.00%; --y: 16.45%; --w: 7.34%; }
-.cast-piece--bill-camp { --x: 90.60%; --y: 4.30%; --w: 7.55%; }
-@media (max-width: 700px) { .cast-stage { width: 1400px; } }
+.cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 29.79%; --layer: 3; }
+.cast-piece--allan-lopez { --x: 17.87%; --y: 64.01%; --w: 35.48%; --layer: 5; }
+.cast-piece--blue-tee { --x: 27.80%; --y: 21.74%; --w: 10.23%; --layer: 2; }
+.cast-piece--door-left { --x: 35.65%; --y: 16.25%; --w: 23.03%; --layer: 1; }
+.cast-piece--grace-reiter { --x: 48.86%; --y: 22.61%; --w: 12.63%; --layer: 2; }
+.cast-piece--pilot-bunch { --x: 52.25%; --y: 74.48%; --w: 7.19%; --layer: 3; }
+.cast-piece--set-flat { --x: 57.66%; --y: 44.48%; --w: 17.78%; --layer: 1; }
+.cast-piece--jesus-del-orden { --x: 64.31%; --y: 71.06%; --w: 9.79%; --layer: 3; }
+.cast-piece--door-right { --x: 75.05%; --y: 10.03%; --w: 22.66%; --layer: 1; }
+.cast-piece--jesus-legs { --x: 85.19%; --y: 70.08%; --w: 7.27%; --layer: 2; }
+.cast-piece--nuha-jes-izman { --x: 72.71%; --y: 68.99%; --w: 27.29%; --layer: 5; }
+@media (max-width: 700px) { .cast-stage { width: 840px; } }
 /* Phones: the section pins while vertical scrolling pans the stage. app.js sets the
    attribute (not under reduced motion) and maps scroll progress to the row's scrollLeft. */
 .cast-section[data-scroll-linked="true"] {
-  --cast-pan: calc(1400px - 88vw);
+  --cast-pan: calc(840px - 88vw);
   height: calc(100svh + var(--cast-pan));
   padding-block: 0;
 }
