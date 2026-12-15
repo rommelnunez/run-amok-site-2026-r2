@@ -584,7 +584,9 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   .press-grid { grid-template-columns: 1fr; }
   .bts-stage { min-height: clamp(363px, calc(109vw - 42px), 488px); }
   .photo-print { --print-width: min(61cqw, 345px); }
-  .envelope { width: min(88vw, 780px); }
+  /* Phones: a gentler tilt keeps the corners off the screen edges; the bottom padding clears the nav (about 136px tall from the screen edge) plus the tilted corner, with no extra empty band. */
+  #notify { min-height: 0; padding-block: clamp(8px, 3vw, 20px) calc(var(--nav-bottom) + 130px); }
+  .envelope { width: min(86vw, 780px); transform: rotate(4deg); }
   .bts-stage[data-mode="photos"] .envelope-postage { width: 52px; }
   /* Phones: smaller stamp, a taller open envelope, and the form anchored below the stamp. */
   .envelope-postage { top: 7%; width: 28%; }
@@ -595,10 +597,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   .envelope-open-copy { bottom: 7%; left: 8%; }
   .envelope-tagline { font-size: 5.4vw; }
   .envelope-confirmation strong { font-size: 9vw; }
-  #envelope-close { font-size: 12px;   /* Phones: step buttons sit beside the caption so the photo keeps the full width. */
-  .viewer-frame { padding: 68px 10px calc(84px + env(safe-area-inset-bottom)); }
-  .viewer-step { align-self: end; margin-bottom: max(18px, env(safe-area-inset-bottom)); }
-}
+  #envelope-close { font-size: 12px; }
   /* Phones: step buttons sit beside the caption so the photo keeps the full width. */
   .viewer-frame { padding: 68px 10px calc(84px + env(safe-area-inset-bottom)); }
   .viewer-step { align-self: end; margin-bottom: max(18px, env(safe-area-inset-bottom)); }
