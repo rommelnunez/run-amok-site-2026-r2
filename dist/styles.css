@@ -150,7 +150,7 @@ a.showtime-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2
 .bottom-links { display: flex; align-items: center; gap: 4px; }
 .bottom-links a { white-space: nowrap; border-radius: var(--radius-pill); padding: 13px 17px; font-size: 16px; font-weight: 500; transition: background-color var(--motion-fast), color var(--motion-fast); }
 .bottom-links a:hover { background: #2020190b; }
-.bottom-links a[aria-current="location"] { background: #ffe5a6; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.bottom-links a[aria-current="location"] { background: #ffe5a6; color: var(--ink); }
 .menu-toggle { display: none; border-radius: var(--radius-pill); }
 .menu-icon { width: 18px; height: 12px; position: relative; }
 .menu-icon::before, .menu-icon::after { content: ""; position: absolute; top: 2px; left: 0; width: 18px; border-top: 2px solid; transition: transform var(--motion-ui) var(--ease-out); }
