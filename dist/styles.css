@@ -304,7 +304,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 /* "Actor is" above the stage, the character below. app.js fills both from the hovered,
    focused or tapped person; the buttons' own labels carry the same text for screen readers. */
 .cast-section .section-title { margin-bottom: clamp(10px, 1.6vw, 20px); }
-.cast-section .cast-caption { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
+.cast-section .cast-caption { margin: 0; text-align: center; font-family: var(--font-display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
 .cast-person:has(button:is(:hover, :focus-visible, [aria-pressed="true"])) { z-index: 6; }
 .cast-person button:hover img,
 .cast-person button:focus-visible img,
