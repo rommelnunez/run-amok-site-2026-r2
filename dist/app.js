@@ -398,10 +398,12 @@ castRow.addEventListener('focusout', event => { if (!castRow.contains(event.rela
 castRow.addEventListener('click', event => {
   if (suppressCastClick) { event.preventDefault(); event.stopPropagation(); return; }
   const button = event.target.closest('.cast-person button');
-  if (!button) return;
+  if (button) selectCastPerson(button);
+});
+function selectCastPerson(button) {
   castPeople.forEach(person => person.setAttribute('aria-pressed', String(person === button)));
   showCastCaption(button);
-});
+}
 castRow.addEventListener('dragstart', event => event.preventDefault());
 // On phones, vertical page scrolling pans the pinned cast stage. Scrolling stays native.
 // Browsers with scroll-driven animations pan it in CSS (styles.css); this script is the fallback.
@@ -413,11 +415,21 @@ function syncCastScrollLink() {
   updateCastPan();
 }
 function updateCastPan() {
-  if (!castScrollLinked.matches || castPanInCss) return;
+  if (!castScrollLinked.matches) return;
   const box = castSection.getBoundingClientRect();
   const travel = box.height - innerHeight;
   const progress = travel > 0 ? Math.min(1, Math.max(0, -box.top / travel)) : 0;
-  castRow.scrollLeft = progress * (castRow.scrollWidth - castRow.clientWidth);
+  if (!castPanInCss) castRow.scrollLeft = progress * (castRow.scrollWidth - castRow.clientWidth);
+  selectCastAtProgress(progress);
+}
+// As the phone stage pans, select the cast member the scroll has reached, sweeping from the
+// first to the last across the pin so everyone gets a turn.
+function selectCastAtProgress(progress) {
+  const centers = castPeople.map(person => { const rect = person.getBoundingClientRect(); return rect.left + rect.width / 2; });
+  const target = centers[0] + progress * (centers.at(-1) - centers[0]);
+  let nearest = 0;
+  centers.forEach((center, index) => { if (Math.abs(center - target) < Math.abs(centers[nearest] - target)) nearest = index; });
+  if (castPeople[nearest].getAttribute('aria-pressed') !== 'true') selectCastPerson(castPeople[nearest]);
 }
 castScrollLinked.addEventListener('change', syncCastScrollLink);
 syncCastScrollLink();

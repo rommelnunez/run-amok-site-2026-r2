@@ -305,10 +305,15 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
    focused or tapped person; the buttons' own labels carry the same text for screen readers. */
 .cast-section .section-title { margin-bottom: clamp(10px, 1.6vw, 20px); }
 .cast-section .cast-caption { margin: 0; text-align: center; font-family: var(--font-display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
-.cast-person:has(button:is(:hover, :focus-visible, [aria-pressed="true"])) { z-index: 6; }
-.cast-person button:hover img,
+.cast-person:has(button:is(:focus-visible, [aria-pressed="true"])) { z-index: 6; }
 .cast-person button:focus-visible img,
 .cast-person button[aria-pressed="true"] img { transform: scale(1.07); }
+/* Hover lifts a person only with a real mouse: touch screens keep :hover on whatever a
+   finger brushed while scrolling, which read as a selection. */
+@media (hover: hover) and (pointer: fine) {
+  .cast-person:has(button:hover) { z-index: 6; }
+  .cast-person button:hover img { transform: scale(1.07); }
+}
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cast-piece--alyssa-harp { --x: 1.56%; --y: 15.33%; --w: 14.79%; }
 .cast-piece--jim-kaplan { --x: 14.06%; --y: 27.10%; --w: 7.32%; }
