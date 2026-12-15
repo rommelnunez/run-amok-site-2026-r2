@@ -63,17 +63,22 @@ function welcomeText() {
   return [
     'Thanks for signing up for news about Run Amok.',
     "We'll write when there are new screenings and updates on the film.",
-    'Written & directed by NB Mager.',
   ].join('\n\n');
 }
 
+// The cast picture is served by the site (email apps can't show AVIF, so it's a JPEG).
+const CAST_IMAGE = 'https://runamokmovie.com/assets/email/welcome-cast.jpg';
+
 function welcomeHTML() {
-  return `<!doctype html><html><body style="margin:0;background:#e8b84a;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#202019">
+  return `<!doctype html><html><body style="margin:0;background:#f0b22b;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#202019">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#f6efe0;border-radius:6px;padding:36px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+<tr><td style="padding-bottom:20px"><a href="https://runamokmovie.com"><img src="${CAST_IMAGE}" width="520" alt="The cast of Run Amok" style="display:block;width:100%;max-width:520px;height:auto;border:0"></a></td></tr>
+<tr><td style="background:#f6efe0;border-radius:6px;padding:36px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td style="font-size:28px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding-bottom:16px">You're in the loop</td></tr>
 <tr><td style="font-size:16px;line-height:1.5;padding-bottom:12px">Thanks for signing up for news about <strong>Run Amok</strong>.</td></tr>
-<tr><td style="font-size:16px;line-height:1.5;padding-bottom:24px">We'll write when there are new screenings and updates on the film.</td></tr>
-<tr><td style="font-size:13px;color:#5c5647">Written &amp; directed by NB Mager</td></tr>
+<tr><td style="font-size:16px;line-height:1.5">We'll write when there are new screenings and updates on the film.</td></tr>
+</table></td></tr>
 </table></td></tr></table></body></html>`;
 }

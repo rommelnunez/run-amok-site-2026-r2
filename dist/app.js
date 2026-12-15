@@ -480,8 +480,8 @@ function showNewsletterSent(note) {
   const heading = document.createElement('strong');
   heading.textContent = 'Thanks for signing up!';
   const detail = document.createElement('small');
-  detail.textContent = note;
-  newsletterStatus.replaceChildren(heading, detail);
+  detail.textContent = note || '';
+  newsletterStatus.replaceChildren(heading, ...(note ? [detail] : []));
   setEnvelopeMode('sent');
 }
 // Signups go to the Resend worker named in data-endpoint. Without one the form stays a local simulation.
@@ -499,7 +499,7 @@ newsletterForm.addEventListener('submit', async event => {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({email: newsletterEmail.value, website: newsletterForm.elements.website.value}),
     });
-    if (response.ok) { showNewsletterSent("We'll be in touch."); return; }
+    if (response.ok) { showNewsletterSent(); return; }
     newsletterError.textContent = response.status === 422
       ? 'That email address doesn\u2019t look right. Please check it and try again.'
       : 'Something went wrong. Please try again in a moment.';
