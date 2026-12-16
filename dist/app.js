@@ -386,7 +386,6 @@ function showCastTag(button) {
   const stage = castStage.getBoundingClientRect();
   const person = button.getBoundingClientRect();
   castTag.style.setProperty('--tag-x', `${(person.left + person.width / 2 - stage.left) / stage.width * 100}%`);
-  castTag.style.setProperty('--tag-y', `${(person.bottom - stage.top) / stage.height * 100}%`);
   castTag.dataset.shown = 'true';
 }
 function restoreCastTag() {

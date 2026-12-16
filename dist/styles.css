@@ -215,12 +215,12 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .text-control:disabled { opacity: .55; cursor: default; text-decoration: none; }
 .cast-section, #film { min-height: 0; padding-inline: var(--content-gutter); padding-bottom: clamp(40px, 6vw, 88px); text-align: left; }
 /* Phones widen the stage so the poster kids keep their size; the section pans across it. */
-.cast-section { --cast-phone-width: 1546px; padding-top: clamp(40px, 6vw, 88px); }
+.cast-section { --cast-tag-room: clamp(64px, 5vw, 76px); --cast-phone-width: 1546px; padding-top: clamp(40px, 6vw, 88px); }
 .cast-section .screen-copy, .film-sheet { width: min(100%, var(--content-max)); text-align: left; }
 .cast-row {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 30px 0 48px;
+  padding: 30px 0 var(--cast-tag-room);
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   scrollbar-color: var(--ink) transparent;
@@ -277,27 +277,30 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
    too, so the per-person copy stays hidden and one shared tag shows the highlighted person.
    The tag is the stage's top layer, so it reads over whoever stands in front of that person,
    while the people themselves stay in their places and layers with their cut edges tucked.
-   app.js moves it to the person's feet (--tag-x, --tag-y as shares of the stage). */
+   It rides at one height just under the lineup, in the row's bottom padding, and only slides
+   across: app.js centres it under the person (--tag-x, a share of the stage width). */
 .cast-person-name { display: none; }
 .cast-section .section-title { margin-bottom: clamp(10px, 1.6vw, 20px); }
 .cast-tag {
   position: absolute;
   z-index: 7;
   left: var(--tag-x, 50%);
-  top: var(--tag-y, 100%);
+  top: calc(100% + 8px);
   padding: 5px 9px 4px;
   color: var(--ink);
   background: var(--color-yellow);
+  /* Under the lineup the tag sits on the page's own yellow, so an outline keeps it a box. */
+  border: 1.5px solid var(--ink);
   font-family: var(--font-display);
   font-size: clamp(16px, 1.4vw, 22px);
   line-height: 1.05;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, -80%);
+  transform: translate(-50%, 6px);
   transition: opacity 150ms ease, transform 150ms ease;
 }
-.cast-tag[data-shown="true"] { opacity: 1; transform: translate(-50%, -100%); }
+.cast-tag[data-shown="true"] { opacity: 1; transform: translate(-50%, 0); }
 .cast-tag-role { display: block; font-size: .8em; }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 17.43%; --layer: 3; }
@@ -336,7 +339,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   flex-direction: column;
   justify-content: center;
 }
-.cast-section[data-scroll-linked="true"] .cast-row { overflow-x: hidden; padding-bottom: 24px; scroll-snap-type: none; touch-action: pan-y; }
+.cast-section[data-scroll-linked="true"] .cast-row { overflow-x: hidden; scroll-snap-type: none; touch-action: pan-y; }
 /* Where supported, the browser ties the pan to the scroll position itself (off the main
    thread), so the cast moves in lockstep with the page instead of a frame behind. The
    section's "contain" range runs from its top meeting the screen top to its bottom meeting
