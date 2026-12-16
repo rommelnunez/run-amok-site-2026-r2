@@ -385,7 +385,12 @@ function showCastTag(button) {
   castTagRole.textContent = copy.querySelector('.cast-person-role').textContent;
   const stage = castStage.getBoundingClientRect();
   const person = button.getBoundingClientRect();
-  castTag.style.setProperty('--tag-x', `${(person.left + person.width / 2 - stage.left) / stage.width * 100}%`);
+  // Centre the tag under the person, but keep it inside the visible row when they are
+  // near an edge (on phones a person is picked as they come into view).
+  const view = castRow.getBoundingClientRect();
+  const half = castTag.offsetWidth / 2 + 4;
+  const center = Math.min(Math.max(person.left + person.width / 2, view.left + half), view.right - half);
+  castTag.style.setProperty('--tag-x', `${(center - stage.left) / stage.width * 100}%`);
   castTag.dataset.shown = 'true';
 }
 function restoreCastTag() {

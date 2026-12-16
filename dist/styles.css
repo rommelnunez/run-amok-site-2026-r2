@@ -302,6 +302,11 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 }
 .cast-tag[data-shown="true"] { opacity: 1; transform: translate(-50%, 0); }
 .cast-tag-role { display: block; font-size: .8em; }
+/* Phones: half again as big, with the row's bottom padding grown to hold it. */
+@media (max-width: 700px) {
+  .cast-section { --cast-tag-room: 88px; }
+  .cast-tag { padding: 8px 13px 6px; font-size: 24px; border-width: 2px; }
+}
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 17.43%; --layer: 3; }
 .cast-piece--jim-kaplan { --x: 16.08%; --y: 24.67%; --w: 8.08%; }
