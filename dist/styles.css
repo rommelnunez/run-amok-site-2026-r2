@@ -229,7 +229,6 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 }
 .cast-stage {
   position: relative;
-  --cast-glow: drop-shadow(0 0 3px rgb(255 255 255 / .75)) drop-shadow(0 0 12px rgb(255 244 210 / .7));
   width: 100%;
   max-width: var(--content-max);
   aspect-ratio: 13367 / 3571;
@@ -274,28 +273,32 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   pointer-events: none;
   -webkit-user-drag: none;
 }
-.cast-person img {
-  transition: filter 220ms ease;
-}
-/* Each button keeps the name and role in its markup (the caption reads them from there);
-   the caption above and below the stage shows them, so the per-person tag stays hidden. */
+/* Each button keeps the name and role in its markup; the screen-reader label carries them
+   too, so the per-person copy stays hidden and one shared tag shows the highlighted person.
+   The tag is the stage's top layer, so it reads over whoever stands in front of that person,
+   while the people themselves stay in their places and layers with their cut edges tucked.
+   app.js moves it to the person's feet (--tag-x, --tag-y as shares of the stage). */
 .cast-person-name { display: none; }
-/* "Actor is" above the stage, the character below. app.js fills both from the hovered,
-   focused or tapped person; the buttons' own labels carry the same text for screen readers. */
 .cast-section .section-title { margin-bottom: clamp(10px, 1.6vw, 20px); }
-.cast-section .cast-caption { margin: 0; text-align: center; font-family: var(--font-display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
-/* The highlighted person glows instead of growing: each piece stays in its place and layer,
-   so its cut edges stay tucked under whoever stands in front. */
-.cast-person button:focus-visible img { filter: var(--cast-glow); }
-/* With a mouse the glow follows the pointer only; the selection still sets the caption.
-   Touch screens and narrow windows, where scrolling or a tap selects, light the selection.
-   Hover is left out on touch: it sticks to whatever a finger brushed while scrolling. */
-@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
-  .cast-person button:hover img { filter: var(--cast-glow); }
+.cast-tag {
+  position: absolute;
+  z-index: 7;
+  left: var(--tag-x, 50%);
+  top: var(--tag-y, 100%);
+  padding: 5px 9px 4px;
+  color: var(--ink);
+  background: var(--color-yellow);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.4vw, 22px);
+  line-height: 1.05;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -80%);
+  transition: opacity 150ms ease, transform 150ms ease;
 }
-@media not ((hover: hover) and (pointer: fine) and (min-width: 701px)) {
-  .cast-person button[aria-pressed="true"] img { filter: var(--cast-glow); }
-}
+.cast-tag[data-shown="true"] { opacity: 1; transform: translate(-50%, -100%); }
+.cast-tag-role { display: block; font-size: .8em; }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 17.43%; --layer: 3; }
 .cast-piece--jim-kaplan { --x: 16.08%; --y: 24.67%; --w: 8.08%; }
@@ -351,7 +354,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 @media (hover: hover) and (pointer: fine) and (max-width: 700px) { .cast-row { cursor: grab; } }
 .cast-row[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 @media (prefers-reduced-motion: reduce) {
-  .cast-person img, .cast-person-name { transition: none; }
+  .cast-tag { transition: none; }
 }
 #film { padding-top: clamp(22px, 4vw, 56px); }
 .film-sheet { display: grid; grid-template-columns: minmax(0, 1fr) clamp(265px, 34vw, 540px); gap: clamp(28px, 6vw, 110px); align-items: start; }

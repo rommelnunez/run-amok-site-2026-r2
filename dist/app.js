@@ -371,32 +371,42 @@ castRow.addEventListener('pointercancel', () => {
   delete castRow.dataset.dragging;
 });
 castRow.addEventListener('lostpointercapture', () => { delete castRow.dataset.dragging; });
-// Caption: "Actor is" above the stage and the character below. A mouse hover or keyboard
-// focus previews a person; a click or tap selects them, and the caption falls back to the
-// selection (or the opening person) when the preview ends. Names come from each button's tag.
-const castActor = document.querySelector('[data-cast-actor]');
-const castRole = document.querySelector('[data-cast-role]');
+// Name tag: a mouse hover or keyboard focus shows a person's tag; a click or tap selects
+// them, and the tag returns to the selection (or hides) when the preview ends. Names come
+// from each button's own hidden copy.
+const castStage = castRow.querySelector('.cast-stage');
+const castTag = castRow.querySelector('[data-cast-tag]');
+const castTagName = castTag.querySelector('[data-cast-tag-name]');
+const castTagRole = castTag.querySelector('[data-cast-tag-role]');
 const castPeople = [...castRow.querySelectorAll('.cast-person button')];
-function showCastCaption(button) {
-  const tag = button.querySelector('.cast-person-name');
-  castActor.textContent = tag.firstChild.textContent.trim();
-  castRole.textContent = tag.querySelector('.cast-person-role').textContent;
+function showCastTag(button) {
+  const copy = button.querySelector('.cast-person-name');
+  castTagName.textContent = copy.firstChild.textContent.trim();
+  castTagRole.textContent = copy.querySelector('.cast-person-role').textContent;
+  const stage = castStage.getBoundingClientRect();
+  const person = button.getBoundingClientRect();
+  castTag.style.setProperty('--tag-x', `${(person.left + person.width / 2 - stage.left) / stage.width * 100}%`);
+  castTag.style.setProperty('--tag-y', `${(person.bottom - stage.top) / stage.height * 100}%`);
+  castTag.dataset.shown = 'true';
 }
-// With nothing selected the caption returns to the person the page opens on (Alyssa).
-const castDefault = castPeople.find(person => person.querySelector('.cast-person-name').firstChild.textContent.trim() === castActor.textContent.trim()) || castPeople[0];
-function restoreCastCaption() {
-  showCastCaption(castPeople.find(person => person.getAttribute('aria-pressed') === 'true') || castDefault);
+function restoreCastTag() {
+  const selected = castPeople.find(person => person.getAttribute('aria-pressed') === 'true');
+  if (selected) showCastTag(selected);
+  else castTag.dataset.shown = 'false';
 }
 castRow.addEventListener('pointerover', event => {
   const button = event.target.closest('.cast-person button');
-  if (event.pointerType === 'mouse' && button && !castDrag?.dragging) showCastCaption(button);
+  if (event.pointerType === 'mouse' && button && !castDrag?.dragging) showCastTag(button);
 });
-castRow.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') restoreCastCaption(); });
+// Moving off a person, into a gap or off the row, hands the tag back to the selection.
+castRow.addEventListener('pointerout', event => {
+  if (event.pointerType === 'mouse' && !event.relatedTarget?.closest?.('.cast-person button')) restoreCastTag();
+});
 castRow.addEventListener('focusin', event => {
   const button = event.target.closest('.cast-person button');
-  if (button) showCastCaption(button);
+  if (button) showCastTag(button);
 });
-castRow.addEventListener('focusout', event => { if (!castRow.contains(event.relatedTarget)) restoreCastCaption(); });
+castRow.addEventListener('focusout', event => { if (!castRow.contains(event.relatedTarget)) restoreCastTag(); });
 castRow.addEventListener('click', event => {
   if (suppressCastClick) { event.preventDefault(); event.stopPropagation(); return; }
   const button = event.target.closest('.cast-person button');
@@ -404,7 +414,7 @@ castRow.addEventListener('click', event => {
 });
 function selectCastPerson(button) {
   castPeople.forEach(person => person.setAttribute('aria-pressed', String(person === button)));
-  showCastCaption(button);
+  showCastTag(button);
 }
 castRow.addEventListener('dragstart', event => event.preventDefault());
 // On phones, vertical page scrolling pans the pinned cast stage. Scrolling stays native.
