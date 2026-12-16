@@ -523,7 +523,7 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
     var(--perforation) 50% calc(100% + 3px) / 6px 7px repeat-x,
     linear-gradient(#000 0 0) center / calc(100% - 5px) calc(100% - 5px) no-repeat;
 }
-.envelope-stamp img { display: block; width: 100%; height: auto; background: #ecd9b1; filter: sepia(.14) contrast(.93); }
+.envelope-stamp-face { display: block; aspect-ratio: 240 / 356; background: var(--color-yellow); }
 .postmark {
   position: absolute;
   top: 22%;
