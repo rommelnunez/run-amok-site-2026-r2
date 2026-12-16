@@ -373,7 +373,7 @@ castRow.addEventListener('pointercancel', () => {
 castRow.addEventListener('lostpointercapture', () => { delete castRow.dataset.dragging; });
 // Caption: "Actor is" above the stage and the character below. A mouse hover or keyboard
 // focus previews a person; a click or tap selects them, and the caption falls back to the
-// selection (or the first person) when the preview ends. Names come from each button's tag.
+// selection (or the opening person) when the preview ends. Names come from each button's tag.
 const castActor = document.querySelector('[data-cast-actor]');
 const castRole = document.querySelector('[data-cast-role]');
 const castPeople = [...castRow.querySelectorAll('.cast-person button')];
@@ -382,8 +382,10 @@ function showCastCaption(button) {
   castActor.textContent = tag.firstChild.textContent.trim();
   castRole.textContent = tag.querySelector('.cast-person-role').textContent;
 }
+// With nothing selected the caption returns to the person the page opens on (Alyssa).
+const castDefault = castPeople.find(person => person.querySelector('.cast-person-name').firstChild.textContent.trim() === castActor.textContent.trim()) || castPeople[0];
 function restoreCastCaption() {
-  showCastCaption(castPeople.find(person => person.getAttribute('aria-pressed') === 'true') || castPeople[0]);
+  showCastCaption(castPeople.find(person => person.getAttribute('aria-pressed') === 'true') || castDefault);
 }
 castRow.addEventListener('pointerover', event => {
   const button = event.target.closest('.cast-person button');

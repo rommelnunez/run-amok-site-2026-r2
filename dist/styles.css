@@ -214,7 +214,8 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 .text-control:hover { text-decoration-thickness: 2px; }
 .text-control:disabled { opacity: .55; cursor: default; text-decoration: none; }
 .cast-section, #film { min-height: 0; padding-inline: var(--content-gutter); padding-bottom: clamp(40px, 6vw, 88px); text-align: left; }
-.cast-section { padding-top: clamp(40px, 6vw, 88px); }
+/* Phones widen the stage so the poster kids keep their size; the section pans across it. */
+.cast-section { --cast-phone-width: 1546px; padding-top: clamp(40px, 6vw, 88px); }
 .cast-section .screen-copy, .film-sheet { width: min(100%, var(--content-max)); text-align: left; }
 .cast-row {
   overflow-x: auto;
@@ -230,18 +231,22 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   position: relative;
   --cast-glow: drop-shadow(0 0 3px rgb(255 255 255 / .75)) drop-shadow(0 0 12px rgb(255 244 210 / .7));
   width: 100%;
-  max-width: 1100px;
-  aspect-ratio: 7263 / 3570;
+  max-width: var(--content-max);
+  aspect-ratio: 13367 / 3571;
   margin: 0 auto;
   padding: 0;
   list-style: none;
   scroll-snap-align: start;
 }
-/* Lineup: the poster's scene, cut into pieces. Each piece sets its position (--x, --y,
-   --w) as a share of the stage, which has the scene's own proportions, so the pieces fit
-   back together exactly as composed; each runs a few pixels under the pieces in front of
-   it so no seam shows. --layer stacks back to front: doors and flat, standing students,
-   then the students lying on the floor. Markup runs left to right for keyboard order. */
+/* Lineup: the poster's scene, cut into pieces. Each piece runs a few pixels under the ones in
+   front and has gaps where a neighbour covers it, so the scene keeps the poster's spacing,
+   except the harp (whole, from the designer's separate Harp layer) and Sophia, who were
+   separate shots: the harp stands at the left with Jim and Sophia beside it. The adult cast
+   follow at the earlier lineup's spacing, Molly's desk against the right door. Jim and the
+   adults went through the poster's own grade (stage photo, Levels, vibrance, LUT and grain).
+   Each piece sets its position (--x, --y, --w) as a share of the stage. --layer stacks back
+   to front: doors and flats, standing students and Molly, then Molly's desk and the students
+   lying on the floor. Markup runs left to right for keyboard order. */
 .cast-person, .cast-prop {
   position: absolute;
   z-index: var(--layer, 4);
@@ -292,22 +297,29 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
   .cast-person button[aria-pressed="true"] img { filter: var(--cast-glow); }
 }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 29.79%; --layer: 3; }
-.cast-piece--allan-lopez { --x: 17.87%; --y: 64.01%; --w: 35.48%; --layer: 5; }
-.cast-piece--blue-tee { --x: 27.80%; --y: 21.74%; --w: 10.23%; --layer: 2; }
-.cast-piece--door-left { --x: 35.65%; --y: 16.25%; --w: 23.03%; --layer: 1; }
-.cast-piece--grace-reiter { --x: 48.86%; --y: 22.61%; --w: 12.63%; --layer: 2; }
-.cast-piece--pilot-bunch { --x: 52.25%; --y: 74.48%; --w: 7.19%; --layer: 3; }
-.cast-piece--set-flat { --x: 57.66%; --y: 44.48%; --w: 17.78%; --layer: 1; }
-.cast-piece--jesus-del-orden { --x: 64.31%; --y: 71.06%; --w: 9.79%; --layer: 3; }
-.cast-piece--door-right { --x: 75.05%; --y: 10.03%; --w: 22.66%; --layer: 1; }
-.cast-piece--jesus-legs { --x: 85.19%; --y: 70.08%; --w: 7.27%; --layer: 2; }
-.cast-piece--nuha-jes-izman { --x: 72.71%; --y: 68.99%; --w: 27.29%; --layer: 5; }
-@media (max-width: 700px) { .cast-stage { width: 840px; } }
+.cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 17.43%; --layer: 3; }
+.cast-piece--jim-kaplan { --x: 16.08%; --y: 24.67%; --w: 8.08%; }
+.cast-piece--allan-lopez { --x: 19.26%; --y: 63.99%; --w: 19.27%; --layer: 5; }
+.cast-piece--sophia-torres { --x: 24.65%; --y: 21.73%; --w: 5.56%; --layer: 2; }
+.cast-piece--door-left { --x: 28.91%; --y: 16.24%; --w: 12.51%; --layer: 1; }
+.cast-piece--grace-reiter { --x: 36.10%; --y: 22.60%; --w: 6.86%; --layer: 2; }
+.cast-piece--pilot-bunch { --x: 37.93%; --y: 74.46%; --w: 3.91%; --layer: 3; }
+.cast-piece--set-flat { --x: 40.87%; --y: 44.47%; --w: 9.66%; --layer: 1; }
+.cast-piece--jesus-del-orden { --x: 44.49%; --y: 71.04%; --w: 5.31%; --layer: 3; }
+.cast-piece--door-right { --x: 50.32%; --y: 10.03%; --w: 12.31%; --layer: 1; }
+.cast-piece--jesus-legs { --x: 55.83%; --y: 70.06%; --w: 3.95%; }
+.cast-piece--nuha-jes-izman { --x: 49.05%; --y: 68.97%; --w: 14.82%; --layer: 5; }
+.cast-piece--desk { --x: 57.99%; --y: 69.22%; --w: 8.87%; --layer: 3; }
+.cast-piece--molly-ringwald { --x: 58.00%; --y: 37.75%; --w: 5.85%; --layer: 2; }
+.cast-piece--patrick-wilson { --x: 64.72%; --y: 18.65%; --w: 8.05%; }
+.cast-piece--margaret-cho { --x: 72.96%; --y: 13.92%; --w: 10.59%; }
+.cast-piece--elizabeth-marvel { --x: 83.14%; --y: 16.72%; --w: 8.10%; }
+.cast-piece--bill-camp { --x: 91.66%; --y: 2.72%; --w: 8.34%; }
+@media (max-width: 700px) { .cast-stage { width: var(--cast-phone-width); max-width: none; } }
 /* Phones: the section pins while vertical scrolling pans the stage. app.js sets the
    attribute (not under reduced motion) and maps scroll progress to the row's scrollLeft. */
 .cast-section[data-scroll-linked="true"] {
-  --cast-pan: calc(840px - 88vw);
+  --cast-pan: calc(var(--cast-phone-width) - 88vw);
   height: calc(100svh + var(--cast-pan));
   padding-block: 0;
 }
