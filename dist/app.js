@@ -383,15 +383,24 @@ function showCastTag(button) {
   const copy = button.querySelector('.cast-person-name');
   castTagName.textContent = copy.firstChild.textContent.trim();
   castTagRole.textContent = copy.querySelector('.cast-person-role').textContent;
-  const stage = castStage.getBoundingClientRect();
-  const person = button.getBoundingClientRect();
-  // Centre the tag under the person, but keep it inside the visible row when they are
-  // near an edge (on phones a person is picked as they come into view).
-  const view = castRow.getBoundingClientRect();
-  const half = castTag.offsetWidth / 2 + 4;
-  const center = Math.min(Math.max(person.left + person.width / 2, view.left + half), view.right - half);
-  castTag.style.setProperty('--tag-x', `${(center - stage.left) / stage.width * 100}%`);
+  placeCastTag(button);
   castTag.dataset.shown = 'true';
+}
+// Centre the tag under the person, but keep it inside the visible row when they are near an
+// edge. While the phone stage pans with the scroll, the tag stays at the row's middle instead:
+// CSS cancels the pan where it drives it, otherwise the tag follows the row's scrollLeft.
+function placeCastTag(button) {
+  let center;
+  if (castScrollLinked.matches) {
+    center = (castPanInCss ? 0 : castRow.scrollLeft) + castRow.clientWidth / 2;
+  } else {
+    const stage = castStage.getBoundingClientRect();
+    const person = button.getBoundingClientRect();
+    const view = castRow.getBoundingClientRect();
+    const half = castTag.offsetWidth / 2 + 4;
+    center = Math.min(Math.max(person.left + person.width / 2, view.left + half), view.right - half) - stage.left;
+  }
+  castTag.style.setProperty('--tag-x', `${center / castStage.offsetWidth * 100}%`);
 }
 function restoreCastTag() {
   const selected = castPeople.find(person => person.getAttribute('aria-pressed') === 'true');
@@ -437,6 +446,7 @@ function updateCastPan() {
   const progress = travel > 0 ? Math.min(1, Math.max(0, -box.top / travel)) : 0;
   if (!castPanInCss) castRow.scrollLeft = progress * (castRow.scrollWidth - castRow.clientWidth);
   selectCastAtProgress(progress);
+  if (!castPanInCss) placeCastTag();
 }
 // As the phone stage pans, select the cast member the scroll has reached, sweeping from the
 // first to the last across the pin so everyone gets a turn.

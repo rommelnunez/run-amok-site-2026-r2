@@ -278,7 +278,8 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
    The tag is the stage's top layer, so it reads over whoever stands in front of that person,
    while the people themselves stay in their places and layers with their cut edges tucked.
    It rides at one height just under the lineup, in the row's bottom padding, and only slides
-   across: app.js centres it under the person (--tag-x, a share of the stage width). */
+   across: app.js centres it under the person (--tag-x, a share of the stage width). While the
+   phone stage pans with the scroll, the tag instead holds still at the middle of the row. */
 .cast-person-name { display: none; }
 .cast-section .section-title { margin-bottom: clamp(10px, 1.6vw, 20px); }
 .cast-tag {
@@ -302,10 +303,10 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
 }
 .cast-tag[data-shown="true"] { opacity: 1; transform: translate(-50%, 0); }
 .cast-tag-role { display: block; font-size: .8em; }
-/* Phones: half again as big, with the row's bottom padding grown to hold it. */
+/* Phones: bigger type, with the row's bottom padding grown to hold it. */
 @media (max-width: 700px) {
-  .cast-section { --cast-tag-room: 88px; }
-  .cast-tag { padding: 8px 13px 6px; font-size: 24px; border-width: 2px; }
+  .cast-section { --cast-tag-room: 110px; }
+  .cast-tag { padding: 10px 16px 8px; font-size: 30px; border-width: 2.5px; }
 }
 .cast-person button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cast-piece--alyssa-harp { --x: 0.00%; --y: 0.00%; --w: 17.43%; --layer: 3; }
@@ -351,13 +352,16 @@ body:has(.hero:is([data-reveal="opening"],[data-reveal="open"],[data-reveal="clo
    the screen bottom, the same span app.js uses for its fallback. */
 @supports (animation-timeline: view()) {
   .cast-section[data-scroll-linked="true"] { view-timeline: --cast-pin block; }
-  .cast-section[data-scroll-linked="true"] .cast-stage {
+  .cast-section[data-scroll-linked="true"] :is(.cast-stage, .cast-tag) {
     animation: cast-pan linear both;
     animation-timeline: --cast-pin;
     animation-range: contain 0% contain 100%;
   }
+  /* The tag runs the pan in reverse, so it stays put at the row's middle as the stage slides. */
+  .cast-section[data-scroll-linked="true"] .cast-tag { animation-name: cast-tag-hold; }
 }
 @keyframes cast-pan { from { translate: 0; } to { translate: calc(-1 * var(--cast-pan)); } }
+@keyframes cast-tag-hold { from { translate: 0; } to { translate: var(--cast-pan); } }
 /* Only phones' wider stage can be dragged sideways; on desktop the whole lineup fits. */
 @media (hover: hover) and (pointer: fine) and (max-width: 700px) { .cast-row { cursor: grab; } }
 .cast-row[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
