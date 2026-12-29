@@ -575,7 +575,7 @@ function mountPhotoViewer(stack, photos) {
     const photo = photos[index];
     viewerImage.src = photo.src;
     viewerImage.alt = photo.description;
-    viewerCaption.textContent = `${photo.description}. Photo ${index + 1} of ${photos.length}.`;
+    viewerCaption.textContent = [photo.caption, `Photo ${index + 1} of ${photos.length}`].filter(Boolean).join('. ') + '.';
     const full = new Image();
     full.src = photo.full;
     full.decode().then(() => {
@@ -648,9 +648,12 @@ Promise.allSettled(['sections', 'screenings', 'press', 'behind-the-scenes'].map(
     return result.value ?? {};
   });
   const on = key => switches[key] ?? key !== 'screenings';
+  // CMS switch: captions stay available to screen readers when they are hidden on screen.
+  const showCaptions = behindTheScenes.showCaptions === true;
+  viewerCaption.classList.toggle('sr-only', !showCaptions);
   const photos = (behindTheScenes.photos ?? []).filter(item => item?.photo).map(item => {
     const src = asset(item.photo);
-    return {src, full: src.replace(/(^|\/)assets\/bts\//, '$1assets/bts-full/'), description: String(item.caption || 'Behind the scenes on Run Amok')};
+    return {src, full: src.replace(/(^|\/)assets\/bts\//, '$1assets/bts-full/'), caption: showCaptions ? String(item.caption || '') : '', description: String(item.caption || 'Behind the scenes on Run Amok')};
   });
   mountScreenings(screenings.screenings);
   setSectionVisible('screenings', on('screenings'));

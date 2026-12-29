@@ -145,6 +145,11 @@ content:
     type: file
     path: dist/content/behind-the-scenes.json
     fields:
+      - name: showCaptions
+        label: Show captions
+        description: Shows each photo's caption and number in the full-screen viewer. Turn off to show the photos on their own.
+        type: boolean
+        default: false
       - name: photos
         label: Photos
         description: The first photo sits on top of the stack. Tall photos get a portrait print automatically. New uploads are resized and converted when the site publishes.
@@ -152,7 +157,7 @@ content:
         list:
           collapsible:
             collapsed: true
-            summary: '{caption}'
+            summary: '{photo} {caption}'
         fields:
           - name: photo
             label: Photo
@@ -162,8 +167,7 @@ content:
               media: photos
           - name: caption
             label: Caption
-            description: Read aloud to screen-reader users and shown in the full-screen viewer.
+            description: Optional. Read aloud to screen-reader users, and shown in the full-screen viewer when Show captions is on.
             type: string
-            required: true
             options:
               maxlength: 120
