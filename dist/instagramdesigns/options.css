@@ -63,8 +63,15 @@ img[data-crop="low"] { object-position: center 85%; }
 .giant:hover span:nth-child(odd) { transform: translateY(-2%); }
 .giant:hover .giant-word span:nth-child(even) { transform: translateY(2%); }
 
+/* 4. Live feed. Instagram sets the card's size inline, hence the overrides. */
+.live-stage { display: grid; grid-template-columns: 1fr minmax(0, 540px); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.live-feed { display: grid; min-height: 420px; padding: clamp(8px, 1.2vw, 14px); border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+.live-feed .instagram-media { width: 100% !important; min-width: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; }
+.live-feed blockquote { display: grid; place-content: center; text-align: center; }
+
 @media (max-width: 700px) {
-  .instant-stage { grid-template-columns: 1fr; }
+  .live-feed { min-height: 340px; }
+  .instant-stage, .live-stage { grid-template-columns: 1fr; }
   .side-copy { justify-items: center; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
