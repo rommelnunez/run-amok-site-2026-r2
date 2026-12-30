@@ -1,0 +1,73 @@
+:root { --red: #c8321f; --night: #171311; --white: #fffaf0; --shadow: 0 2px 4px #3a200a4d, 0 14px 28px #3a200a3d; }
+html { scroll-padding-top: 16px; }
+body { overflow-x: clip; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 400; line-height: 1; text-transform: uppercase; text-wrap: balance; }
+img { max-width: 100%; }
+.defs { position: absolute; width: 0; height: 0; }
+.ig-icon { width: 1.35em; height: 1.35em; flex: none; }
+
+.intro { padding: clamp(32px, 6vw, 80px) var(--content-gutter) 32px; }
+.intro h1 { margin-bottom: 24px; font-size: clamp(48px, 8vw, 112px); }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { padding: 11px 16px; border-radius: var(--radius-pill); background: var(--tint); font-size: 15px; text-decoration: none; }
+.jump a:hover { background: var(--white); }
+
+.option { border-top: 1px solid var(--line); padding-block: 28px clamp(56px, 8vw, 110px); overflow: clip; }
+.option h2 { padding-inline: var(--content-gutter); margin-bottom: clamp(32px, 5vw, 64px); font-size: clamp(26px, 3vw, 38px); }
+.stage { position: relative; width: min(100% - 2 * var(--content-gutter), 1180px); margin-inline: auto; }
+.stage.bleed { width: 100%; }
+.stage h3 { font-size: clamp(44px, 6.4vw, 92px); }
+
+.follow { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 12px 26px; border-radius: var(--radius-pill); background: var(--ink); color: var(--white); font-size: 18px; font-weight: 600; text-decoration: none; transition: transform var(--motion-fast) var(--ease-out); }
+.follow:hover { transform: scale(1.04); }
+.side-copy { display: grid; gap: 28px; justify-items: start; }
+.post { display: block; aspect-ratio: 1; overflow: hidden; background: var(--night); }
+.post img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; transition: transform var(--motion-image) var(--ease-out); }
+img[data-crop="low"] { object-position: center 85%; }
+.post:hover img { transform: scale(1.05); }
+
+/* 1. Instant camera */
+.instant-stage { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 90px); align-items: center; }
+.instant { width: min(100%, 460px); margin-inline: auto; }
+.instant-body { position: relative; z-index: 2; display: block; width: 100%; padding: 0; }
+.instant-body svg { display: block; width: 100%; filter: drop-shadow(0 12px 14px #3a200a59); }
+.shutter { transition: transform var(--motion-fast); transform-origin: 92px 166px; }
+.instant-body:active .shutter { transform: scale(.86); }
+/* Starts at the dark slot, so the print appears to come out of the camera. */
+.instant-slot { position: relative; z-index: 3; width: 74%; margin: -8.5% auto 0; padding-bottom: 24px; overflow: clip; overflow-clip-margin: 0; }
+.instant-print { display: block; padding: 5% 5% 0; background: var(--white); box-shadow: 0 8px 14px #3a200a40; text-decoration: none; text-align: center; font: 700 clamp(24px, 3vw, 32px)/1 var(--font-hand); }
+.instant-print img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 35%; }
+.instant-print span { display: block; padding: 14px 0 18px; }
+.instant-print.printing { animation: eject 1100ms var(--ease-out); }
+.printing img { animation: develop 1700ms ease-out; }
+@keyframes eject { from { transform: translateY(-100%); } }
+@keyframes develop { from { filter: brightness(.25) sepia(1); } }
+
+/* 2. Running film strip */
+.strip-stage { display: grid; justify-items: center; gap: clamp(36px, 5vw, 60px); }
+.strip-stage h3 { padding-inline: 20px; text-align: center; }
+.strip { --hole: 20px; width: 104%; overflow: hidden; rotate: -2deg; background: var(--night); box-shadow: var(--shadow); }
+.strip-track { display: flex; width: max-content; animation: run 70s linear infinite; }
+.strip-set { display: flex; gap: 14px; padding: 46px 14px 46px 0; background:
+  repeating-linear-gradient(90deg, #0000 0 14px, var(--color-yellow) 14px 32px) 0 14px / 100% 16px no-repeat,
+  repeating-linear-gradient(90deg, #0000 0 14px, var(--color-yellow) 14px 32px) 0 calc(100% - 14px) / 100% 16px no-repeat; }
+.strip .post { width: clamp(210px, 25vw, 340px); border-radius: 4px; }
+.strip:is(:hover, :focus-within) .strip-track { animation-play-state: paused; }
+@keyframes run { to { transform: translateX(-50%); } }
+
+/* 3. Giant handle */
+.giant { display: block; text-decoration: none; text-align: center; }
+.giant-top { display: inline-flex; align-items: center; gap: 12px; font-size: clamp(20px, 2.6vw, 34px); font-weight: 600; }
+.giant-word { display: flex; justify-content: center; font: 400 20.4vw/1 var(--font-display); text-transform: uppercase; }
+.giant-word span { color: #0000; background: linear-gradient(#0006, #0006), var(--photo) center / cover, #000; -webkit-background-clip: text; background-clip: text; transition: transform var(--motion-ui) var(--ease-out); }
+.giant:hover span:nth-child(odd) { transform: translateY(-2%); }
+.giant:hover .giant-word span:nth-child(even) { transform: translateY(2%); }
+
+@media (max-width: 700px) {
+  .instant-stage { grid-template-columns: 1fr; }
+  .side-copy { justify-items: center; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::after { animation: none !important; transition: none !important; }
+  .strip { overflow-x: auto; }
+}
